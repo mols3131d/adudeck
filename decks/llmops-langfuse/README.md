@@ -33,17 +33,17 @@
 
 ## 학습 순서
 
-| 장 | 핵심 질문 | 실습에서 확인할 것 |
-| --- | --- | --- |
-| [0. AI Engineering Loop](textbook/00-ai-engineering-loop/README.md) | 왜 trace만으로 개선이 끝나지 않는가? | failure → evaluation → reusable case |
-| [1. First Trace](textbook/01-first-trace/README.md) | Current context는 trace 구조를 어떻게 만드는가? | nested / detached observation |
-| [2. Trace Design](textbook/02-trace-design/README.md) | 나중에 찾고 평가하기 쉬운 trace는? | operation name / run identity |
-| [3. OpenAI Integration](textbook/03-openai-integration/README.md) | 자동 계측과 application 책임의 경계는? | application span / provider generation |
-| [4. Scores](textbook/04-scores/README.md) | 무엇을 평가하고 어디에 score를 붙이는가? | score target / missing score |
-| [5. Datasets](textbook/05-datasets/README.md) | 실패를 안전하게 다시 실행하려면? | minimal payload / provenance |
-| [6. Experiments](textbook/06-experiments/README.md) | 같은 조건에서 변경 효과를 어떻게 비교하는가? | pinned snapshot / item regression |
-| [7. Prompt Management](textbook/07-prompt-management/README.md) | 실제 사용된 prompt version을 어떻게 증명하는가? | label / version / generation linkage |
-| [8. Evaluation Loop](textbook/08-evaluation-loop/README.md) | 어떤 근거로 release를 결정하는가? | paired evidence / release gate |
+| 장                                                                  | 핵심 질문                                       | 실습에서 확인할 것                     |
+| ------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------- |
+| [0. AI Engineering Loop](textbook/00-ai-engineering-loop/README.md) | 왜 trace만으로 개선이 끝나지 않는가?            | failure → evaluation → reusable case   |
+| [1. First Trace](textbook/01-first-trace/README.md)                 | Current context는 trace 구조를 어떻게 만드는가? | nested / detached observation          |
+| [2. Trace Design](textbook/02-trace-design/README.md)               | 나중에 찾고 평가하기 쉬운 trace는?              | operation name / run identity          |
+| [3. OpenAI Integration](textbook/03-openai-integration/README.md)   | 자동 계측과 application 책임의 경계는?          | application span / provider generation |
+| [4. Scores](textbook/04-scores/README.md)                           | 무엇을 평가하고 어디에 score를 붙이는가?        | score target / missing score           |
+| [5. Datasets](textbook/05-datasets/README.md)                       | 실패를 안전하게 다시 실행하려면?                | minimal payload / provenance           |
+| [6. Experiments](textbook/06-experiments/README.md)                 | 같은 조건에서 변경 효과를 어떻게 비교하는가?    | pinned snapshot / item regression      |
+| [7. Prompt Management](textbook/07-prompt-management/README.md)     | 실제 사용된 prompt version을 어떻게 증명하는가? | label / version / generation linkage   |
+| [8. Evaluation Loop](textbook/08-evaluation-loop/README.md)         | 어떤 근거로 release를 결정하는가?               | paired evidence / release gate         |
 
 각 개념의 자세한 역할, 학습 방법, 검증 수준, 누적 checkpoint와 최종 평가 기준은 [교본 안내](textbook/README.md)에서
 확인한다.
@@ -57,13 +57,13 @@ optimization.
 Repository root에서 다음 중 하나를 실행한다.
 
 ```bash
-mise run test:langfuse-deck
+mise run test langfuse-deck
 # 또는
 bash scripts/test.sh langfuse-deck
 ```
 
 이 target은 `decks/llmops-langfuse/pyproject.toml`과 [deck-local `uv.lock`](uv.lock)을 사용해
-`uv run --project decks/llmops-langfuse --locked` 환경에서 검사한다. Repository root의 우연한 dependency에 의존하지
+`uv run --locked` 환경에서 검사한다. Repository root의 우연한 dependency에 의존하지
 않는다.
 
 검증하는 것은 다음 두 층이다.
@@ -75,7 +75,7 @@ bash scripts/test.sh langfuse-deck
    snapshot, prompt linkage·bootstrap, paired evaluation·release gate
 
 실제 Langfuse Cloud와 OpenAI API를 사용하는 **live lab은 별도 단계**다. 그때 trace tree, generation·usage·latency,
-score, hosted dataset provenance, experiment 결과, prompt-version linkage를 직접 관찰한다. Credential-free CI는 이러한
+score, hosted dataset provenance, experiment 결과, prompt-version linkage를 직접 관찰한다. 오프라인 테스트는 이러한
 Cloud 동작이나 production 개선 효과를 증명하지 않는다. API key와 customer data를 repository에 기록하지 말고,
 dataset·prompt 변경은 별도 학습용 Langfuse project에서 실습한다.
 
@@ -84,7 +84,7 @@ dataset·prompt 변경은 별도 학습용 Langfuse project에서 실습한다.
 이 교본의 **2026-10-02 작성·검토 기준**은 Langfuse Python SDK `4.16.0`(2026-09-30 출시)이었다. 이는 당시 검토한 재현
 기준이며 현재 최신 버전이라는 뜻은 아니다.
 
-- 학습자 Python 계약: 3.10+ / repository CI: Python 3.14.6
+- 학습자 Python 계약: 3.10+
 - Langfuse: `langfuse>=4.16,<5` / OpenTelemetry 기반 SDK v4
 - OpenAI: `openai>=3.19.2,<4` / Responses API
 - `langfuse.openai`를 사용하므로 OpenAI package도 별도 dependency로 명시하고 lock에 고정한다.

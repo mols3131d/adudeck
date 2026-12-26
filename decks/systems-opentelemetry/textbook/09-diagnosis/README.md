@@ -50,13 +50,13 @@ Collector debug output 없음
 
 ## 2. Failure matrix
 
-| Failure | application 동작 | local span | Collector debug | backend |
-| --- | --- | --- | --- | --- |
-| instrumentation 제거 | 성공 가능 | 없음 | 없음 | 없음 |
-| propagation 제거 | 성공 가능 | 양쪽 span은 있음 | 있음 | trace가 분리될 수 있음 |
-| wrong OTLP endpoint | 성공 가능 | SDK 내부에는 span 생성 | 없음 | 없음 |
-| Collector 중지 | 성공 가능 | span 생성 | 없음 | 없음 |
-| Collector backend exporter 오류 | 성공 가능 | 있음 | debug branch가 있으면 확인 가능 | 없음 |
+| Failure                         | application 동작 | local span             | Collector debug                 | backend                |
+| ------------------------------- | ---------------- | ---------------------- | ------------------------------- | ---------------------- |
+| instrumentation 제거            | 성공 가능        | 없음                   | 없음                            | 없음                   |
+| propagation 제거                | 성공 가능        | 양쪽 span은 있음       | 있음                            | trace가 분리될 수 있음 |
+| wrong OTLP endpoint             | 성공 가능        | SDK 내부에는 span 생성 | 없음                            | 없음                   |
+| Collector 중지                  | 성공 가능        | span 생성              | 없음                            | 없음                   |
+| Collector backend exporter 오류 | 성공 가능        | 있음                   | debug branch가 있으면 확인 가능 | 없음                   |
 
 이 표를 정답으로 외우지 않는다. 각 failure가 어느 edge를 끊는지 설명할 수 있어야 한다.
 

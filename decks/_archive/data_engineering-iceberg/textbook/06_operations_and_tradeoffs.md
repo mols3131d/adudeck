@@ -24,12 +24,12 @@ query planning과 저장소 요청 비용이 커질 수 있습니다. Iceberg �
 
 ## 대표 유지보수
 
-| 작업 | 해결하려는 문제 | 비용 또는 위험 |
-| --- | --- | --- |
-| Data file compaction | 작은 파일 증가 | I/O 비용, 동시 쓰기 충돌 가능성 |
-| Manifest rewrite | manifest 과다 | metadata 재작성 비용 |
-| Snapshot expiration | 오래된 이력 누적 | 필요한 Time Travel 이력 상실 |
-| Orphan file 제거 | 미참조 파일 누적 | 유효한 파일 오삭제 위험 |
+| 작업                 | 해결하려는 문제  | 비용 또는 위험                  |
+| -------------------- | ---------------- | ------------------------------- |
+| Data file compaction | 작은 파일 증가   | I/O 비용, 동시 쓰기 충돌 가능성 |
+| Manifest rewrite     | manifest 과다    | metadata 재작성 비용            |
+| Snapshot expiration  | 오래된 이력 누적 | 필요한 Time Travel 이력 상실    |
+| Orphan file 제거     | 미참조 파일 누적 | 유효한 파일 오삭제 위험         |
 
 구체적인 명령과 옵션은 실행 엔진 및 버전에 따라 달라 이 로컬 실습에서는 실행하지 않습니다.
 
@@ -50,12 +50,12 @@ Iceberg의 가치가 커지는 경우:
 
 ## 실습에서 검증하지 않은 것
 
-| 직접 확인한 사실 | 확인하지 않은 운영 항목 |
-| --- | --- |
-| 로컬 append와 snapshot 생성 | 다중 writer 충돌과 재시도 |
-| snapshot ID 기반 과거 읽기 | snapshot 만료와 복구 정책 |
-| nullable 컬럼 추가 | 여러 엔진 간 schema 호환성 |
-| SQLite Catalog | REST Catalog의 인증과 가용성 |
+| 직접 확인한 사실            | 확인하지 않은 운영 항목      |
+| --------------------------- | ---------------------------- |
+| 로컬 append와 snapshot 생성 | 다중 writer 충돌과 재시도    |
+| snapshot ID 기반 과거 읽기  | snapshot 만료와 복구 정책    |
+| nullable 컬럼 추가          | 여러 엔진 간 schema 호환성   |
+| SQLite Catalog              | REST Catalog의 인증과 가용성 |
 
 ## Checklist
 

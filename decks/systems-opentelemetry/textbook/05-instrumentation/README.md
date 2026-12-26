@@ -198,12 +198,12 @@ business.scope != framework.scope
 
 ## 6. 비교표
 
-| 방식 | 장점 | 한계 |
-| --- | --- | --- |
-| Manual | business 의미를 가장 정확히 표현 | 코드 수정과 설계가 필요 |
-| Instrumentation library | framework/library 공통 동작을 재사용 가능 | library가 아는 의미까지만 표현 |
-| Zero-code | source 수정 없이 빠르게 framework/library telemetry 확보 | application 내부 business 의미는 제한적 |
-| Mixed | framework boundary와 business 의미를 한 trace에서 결합 | operation boundary와 중복 instrumentation을 의도적으로 설계해야 함 |
+| 방식                    | 장점                                                     | 한계                                                               |
+| ----------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
+| Manual                  | business 의미를 가장 정확히 표현                         | 코드 수정과 설계가 필요                                            |
+| Instrumentation library | framework/library 공통 동작을 재사용 가능                | library가 아는 의미까지만 표현                                     |
+| Zero-code               | source 수정 없이 빠르게 framework/library telemetry 확보 | application 내부 business 의미는 제한적                            |
+| Mixed                   | framework boundary와 business 의미를 한 trace에서 결합   | operation boundary와 중복 instrumentation을 의도적으로 설계해야 함 |
 
 ## 7. 변형 실험
 

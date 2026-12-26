@@ -15,8 +15,7 @@ structured output, 실행 증거를 단계별로 이해·검증하는 학습 덱
 LangGraph와 Deep Agents를 미리 공부할 필요는 없다.
 
 저장소 root에서 Python 3.11+ 및 `uv`가 있는 환경으로 실행한다. 이 덱의 의존성은
-[`pyproject.toml`](pyproject.toml)과 [`uv.lock`](uv.lock)에 고정되어 있으며, 저장소 CI의
-Python 3.14 환경에서도 검증한다.
+[`pyproject.toml`](pyproject.toml)과 [`uv.lock`](uv.lock)에 고정되어 있으며, 아래 명령으로 필요할 때 검증한다.
 
 ```bash
 bash scripts/test.sh langchain-deck
@@ -36,15 +35,15 @@ uv run --project decks/ai-langchain --locked python decks/ai-langchain/playgroun
 
 ## 학습 순서와 증거
 
-| 개념 단계 | 교본과 실행 실습 | 완료 확인 |
-| --- | --- | --- |
-| 1. 모델과 메시지 | [01. 메시지·도구·agent](textbook/01-messages-tools-agent/README.md) · [모델 호출](playground/01-agent-loop/first_agent.py) | model-only 경로에서 tool call과 실제 실행을 구분한다 |
-| 2. 도구 계약 | 01 교본 · [tool 시나리오](playground/01-agent-loop/first_agent.py) | tool call ID와 `ToolMessage.tool_call_id`를 연결하고 실행 횟수를 검증한다 |
-| 3. Agent loop | 01 교본 · [agent tests](playground/01-agent-loop/test_first_agent.py) | no-tool, tool, error 경로의 차이를 추적한다 |
-| 4. State·context·middleware | [02. 상태와 수명](textbook/02-state-context/README.md) · [실습](playground/02-state-context/state_context.py) | thread별 상태 분리, run별 context, hook 전후 개수를 예측한다 |
-| 5. Structured output | [03. 스키마와 검증](textbook/03-structured-output/README.md) · [실습](playground/03-structured-output/structured_response.py) | 검증 성공·수정·거부의 세 경로를 구별한다 |
-| 6. 실행 추적과 검증 | [04. 관찰과 오류 경계](textbook/04-observation-verification/README.md) · [실습](playground/04-observation-verification/trace_and_recovery.py) | stream 단계와 middleware 오류 상태를 확인하고 누적 통합 점검으로 경계를 설명한다 |
-| 선택. 실제 provider | [05. OpenAI 연동](textbook/05-live-provider/README.md) · [승인된 실행](playground/05-live-provider/live_agent.py) | API key와 명시적 opt-in을 거쳐 tool 선택을 관찰한다. 자동 테스트로 provider 결과를 가정하지 않는다 |
+| 개념 단계                   | 교본과 실행 실습                                                                                                                              | 완료 확인                                                                                          |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1. 모델과 메시지            | [01. 메시지·도구·agent](textbook/01-messages-tools-agent/README.md) · [모델 호출](playground/01-agent-loop/first_agent.py)                    | model-only 경로에서 tool call과 실제 실행을 구분한다                                               |
+| 2. 도구 계약                | 01 교본 · [tool 시나리오](playground/01-agent-loop/first_agent.py)                                                                            | tool call ID와 `ToolMessage.tool_call_id`를 연결하고 실행 횟수를 검증한다                          |
+| 3. Agent loop               | 01 교본 · [agent tests](tests/test_first_agent.py)                                                                                            | no-tool, tool, error 경로의 차이를 추적한다                                                        |
+| 4. State·context·middleware | [02. 상태와 수명](textbook/02-state-context/README.md) · [실습](playground/02-state-context/state_context.py)                                 | thread별 상태 분리, run별 context, hook 전후 개수를 예측한다                                       |
+| 5. Structured output        | [03. 스키마와 검증](textbook/03-structured-output/README.md) · [실습](playground/03-structured-output/structured_response.py)                 | 검증 성공·수정·거부의 세 경로를 구별한다                                                           |
+| 6. 실행 추적과 검증         | [04. 관찰과 오류 경계](textbook/04-observation-verification/README.md) · [실습](playground/04-observation-verification/trace_and_recovery.py) | stream 단계와 middleware 오류 상태를 확인하고 누적 통합 점검으로 경계를 설명한다                   |
+| 선택. 실제 provider         | [05. OpenAI 연동](textbook/05-live-provider/README.md) · [승인된 실행](playground/05-live-provider/live_agent.py)                             | API key와 명시적 opt-in을 거쳐 tool 선택을 관찰한다. 자동 테스트로 provider 결과를 가정하지 않는다 |
 
 각 단계에는 교본, 설명이 있는 실행 예제, 예측·비교·디버깅 문제 및 검사 가능한 assertion이 있다.
 한 단계의 예제 출력을 복사하는 것만으로는 다음 단계의 학습 결과를 충족하지 않는다.

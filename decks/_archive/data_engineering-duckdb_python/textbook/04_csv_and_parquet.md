@@ -146,12 +146,12 @@ con.sql(
 
 ## Trade-offs
 
-| 방식 | 장점 | 주의점 |
-| :--- | :--- | :--- |
-| 파일 직접 조회 | 적재 단계 없음, 단순함 | 반복 scan 비용 |
-| DuckDB table 적재 | 반복 query와 catalog 관리 | storage 중복 |
-| `union_by_name` | schema 순서 차이 흡수 | schema drift 은폐 가능 |
-| Hive partition | partition pruning 가능 | directory 규칙 필요 |
+| 방식              | 장점                      | 주의점                 |
+| :---------------- | :------------------------ | :--------------------- |
+| 파일 직접 조회    | 적재 단계 없음, 단순함    | 반복 scan 비용         |
+| DuckDB table 적재 | 반복 query와 catalog 관리 | storage 중복           |
+| `union_by_name`   | schema 순서 차이 흡수     | schema drift 은폐 가능 |
+| Hive partition    | partition pruning 가능    | directory 규칙 필요    |
 
 ## Checklist
 

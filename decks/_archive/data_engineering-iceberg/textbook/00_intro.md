@@ -17,11 +17,11 @@
 
 ## 제공 도구와 학습자 코드의 경계
 
-| 구분 | 위치 | 책임 |
-| --- | --- | --- |
-| 제공 도구 | `scripts/reset_lab.py` | `warehouse/` 초기화 |
-| 제공 도구 | `scripts/inspect_lab.py` | 현재 상태와 파일 한 번 조회 |
-| 제공 도구 | `scripts/watch_lab.py` | 현재 상태 반복 관찰 |
+| 구분        | 위치                     | 책임                                                        |
+| ----------- | ------------------------ | ----------------------------------------------------------- |
+| 제공 도구   | `scripts/reset_lab.py`   | `warehouse/` 초기화                                         |
+| 제공 도구   | `scripts/inspect_lab.py` | 현재 상태와 파일 한 번 조회                                 |
+| 제공 도구   | `scripts/watch_lab.py`   | 현재 상태 반복 관찰                                         |
 | 학습자 코드 | `src/iceberg_basic/*.py` | Catalog 설정, create, append, Time Travel, schema evolution |
 
 `reset`, `status`, `watch`는 학습 보조 작업입니다. Iceberg의 상태를 바꾸는 핵심 작업은 `src/iceberg_basic/`에 직접

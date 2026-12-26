@@ -39,11 +39,11 @@ Experiment
 
 각 책임을 섞지 않는다.
 
-| 구성 요소 | 책임 |
-| --- | --- |
-| Dataset | 다시 시험할 cases와 reference |
-| Task | 실험할 application behavior |
-| Evaluator | Output을 판정하는 rule |
+| 구성 요소  | 책임                                            |
+| ---------- | ----------------------------------------------- |
+| Dataset    | 다시 시험할 cases와 reference                   |
+| Task       | 실험할 application behavior                     |
+| Evaluator  | Output을 판정하는 rule                          |
 | Experiment | Cases × task × evaluator를 실행·비교한 evidence |
 
 특히 task가 `expected_output`을 그대로 읽어서 정답을 반환하면 experiment가 아니다.
@@ -92,9 +92,9 @@ uv run python textbook/06-experiments/experiment_compare.py
 
 핵심 결과는 다음 관계다.
 
-| 결과 | Baseline | Candidate |
-| --- | ---: | ---: |
-| Accuracy | 0.75 | 0.75 |
+| 결과     | Baseline | Candidate |
+| -------- | -------: | --------: |
+| Accuracy |     0.75 |      0.75 |
 
 Candidate는 `perishable-day-10`을 수정했지만, critical case `electronics-day-14`를 새로 실패시킨다.
 
@@ -102,10 +102,10 @@ Candidate는 `perishable-day-10`을 수정했지만, critical case `electronics-
 
 두 variant의 평균이 모두 75%여도 item transition은 다르다.
 
-| Case | Baseline | Candidate | 중요도 |
-| --- | --- | --- | --- |
-| `electronics-day-14` | PASS | FAIL | Critical regression |
-| `perishable-day-10` | FAIL | PASS | Fix |
+| Case                 | Baseline | Candidate | 중요도              |
+| -------------------- | -------- | --------- | ------------------- |
+| `electronics-day-14` | PASS     | FAIL      | Critical regression |
+| `perishable-day-10`  | FAIL     | PASS      | Fix                 |
 
 Aggregate는 전체 방향을 보는 데 유용하지만 어떤 case가 바뀌었는지는 알려 주지 않는다.
 
@@ -119,7 +119,7 @@ aggregate
 → 해당 item의 execution evidence
 ```
 
-[`test_experiment_compare.py`](test_experiment_compare.py)는 이 invariant를 deterministic contract로 고정한다.
+[`test_experiment_compare.py`](../../tests/test_experiment_compare.py)는 이 invariant를 deterministic contract로 고정한다.
 
 ## 4. 한 번에 무엇을 바꿨는지 말할 수 있어야 한다
 
@@ -209,10 +209,10 @@ Production failure를 Unit 5에서 hosted dataset item으로 올렸다고 하자
 
 여기서는 **Unit 5의 hosted item**과 앞 절의 category 기반 `LOCAL_DATA`가 서로 다른 계약임을 먼저 구분한다.
 
-| 실습 | Input | Expected/output contract |
-| --- | --- | --- |
-| Local category demo | `{"category": "electronics", "days": 10}` | `{"eligible": true}` |
-| Hosted Unit 5 dataset | `{"days_since_delivery": 10}` | `{"eligible": true, "policy_days": 14}` |
+| 실습                  | Input                                     | Expected/output contract                |
+| --------------------- | ----------------------------------------- | --------------------------------------- |
+| Local category demo   | `{"category": "electronics", "days": 10}` | `{"eligible": true}`                    |
+| Hosted Unit 5 dataset | `{"days_since_delivery": 10}`             | `{"eligible": true, "policy_days": 14}` |
 
 Hosted task는 `days_since_delivery`를 읽고 **두 필드 모두** 반환한다. Baseline은
 `{"eligible": true, "policy_days": 14}`, candidate (`refund_window_days=7`)는

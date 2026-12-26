@@ -322,19 +322,19 @@ requirements
 각 outcome은 학습할 unit과 그 성취를 관찰할 평가 증거를 함께 갖는다. 아래는 **curriculum-level coverage**이며
 실제 평가 문항, 채점 기준, playground implementation은 후속 교본 작업에서 구체화한다.
 
-| Outcome | Develop | Assess · 관찰 가능한 증거 |
-| --- | --- | --- |
-| O1 · exact argv | Unit 1 | quoting/expansion의 최종 `argc/argv` 예측 및 관찰값 설명 |
-| O2 · quoting/field boundary | Unit 1 | empty/whitespace/glob argument가 깨진 예제를 수정하고 이유 설명 |
-| O3 · assignment/environment | Unit 2 | assignment와 ordinary word context, export/temporary environment 상태 추적 |
-| O4 · positional arguments | Unit 2, Unit 4, Unit 5 | `"$@"`, `$#`, `shift`를 활용한 wrapper/function의 argument-vector 보존 |
-| O5 · fd/pipeline | Unit 2 | redirection 순서별 fd 0/1/2 연결과 pipeline/status 추적 |
-| O6 · shell/subshell state | Unit 2, Unit 4 | pipeline 안의 state mutation에 의존하는 버그 설명 및 수정 |
-| O7 · control-flow mechanism | Unit 3, Unit 4 | status/pattern/item list의 결정 입력과 resulting status를 구분해 실행 추적 |
-| O8 · function/state | Unit 5 | function positional parameters, shared state, `return` 동작 추적 및 수정 |
-| O9 · evidence limits | Unit 6 | POSIX text, `sh -n`, ShellCheck, runtime 비교의 증거 범위 판별 |
-| O10 · portability repair | Unit 6, Unit 7 | Bash/platform assumption 수정과 검증 범위를 제한한 portability claim |
-| O11 · independent synthesis | Unit 7 | 요구사항·argv/fd/state/failure/cleanup 계약부터 구현·검증 증거까지 제시 |
+| Outcome                     | Develop                | Assess · 관찰 가능한 증거                                                  |
+| --------------------------- | ---------------------- | -------------------------------------------------------------------------- |
+| O1 · exact argv             | Unit 1                 | quoting/expansion의 최종 `argc/argv` 예측 및 관찰값 설명                   |
+| O2 · quoting/field boundary | Unit 1                 | empty/whitespace/glob argument가 깨진 예제를 수정하고 이유 설명            |
+| O3 · assignment/environment | Unit 2                 | assignment와 ordinary word context, export/temporary environment 상태 추적 |
+| O4 · positional arguments   | Unit 2, Unit 4, Unit 5 | `"$@"`, `$#`, `shift`를 활용한 wrapper/function의 argument-vector 보존     |
+| O5 · fd/pipeline            | Unit 2                 | redirection 순서별 fd 0/1/2 연결과 pipeline/status 추적                    |
+| O6 · shell/subshell state   | Unit 2, Unit 4         | pipeline 안의 state mutation에 의존하는 버그 설명 및 수정                  |
+| O7 · control-flow mechanism | Unit 3, Unit 4         | status/pattern/item list의 결정 입력과 resulting status를 구분해 실행 추적 |
+| O8 · function/state         | Unit 5                 | function positional parameters, shared state, `return` 동작 추적 및 수정   |
+| O9 · evidence limits        | Unit 6                 | POSIX text, `sh -n`, ShellCheck, runtime 비교의 증거 범위 판별             |
+| O10 · portability repair    | Unit 6, Unit 7         | Bash/platform assumption 수정과 검증 범위를 제한한 portability claim       |
+| O11 · independent synthesis | Unit 7                 | 요구사항·argv/fd/state/failure/cleanup 계약부터 구현·검증 증거까지 제시    |
 
 ## Practice Model
 
@@ -385,12 +385,12 @@ model이 실제로 잘 작동하는지 먼저 검증한다.
 첫 increment의 acceptance는 **최종 `argc/argv` 경계에 대한 예측·설명·수정**이다. 관찰 도구의 출력만 재현했다고
 통과시키지 않는다.
 
-| Probe class | 학습자가 예측할 상태 | 관찰할 증거 |
-| --- | --- | --- |
-| Whitespace | 기본 `IFS`에서 `$value`와 `"$value"`의 field 수 차이 | `value='a b'`의 정확한 argv |
-| Empty | `$empty`의 field 제거와 `"$empty"`의 빈 argument 보존 | argument 개수와 빈 문자열의 존재 |
-| Glob | unquoted pathname pattern과 quoted literal의 차이 | 격리된 fixture의 matches와 final fields |
-| Repair / transfer | 깨지는 unquoted 전달을 수정하는 근거 | 다른 입력에서도 argument vector가 유지되는지 설명 |
+| Probe class       | 학습자가 예측할 상태                                  | 관찰할 증거                                       |
+| ----------------- | ----------------------------------------------------- | ------------------------------------------------- |
+| Whitespace        | 기본 `IFS`에서 `$value`와 `"$value"`의 field 수 차이  | `value='a b'`의 정확한 argv                       |
+| Empty             | `$empty`의 field 제거와 `"$empty"`의 빈 argument 보존 | argument 개수와 빈 문자열의 존재                  |
+| Glob              | unquoted pathname pattern과 quoted literal의 차이     | 격리된 fixture의 matches와 final fields           |
+| Repair / transfer | 깨지는 unquoted 전달을 수정하는 근거                  | 다른 입력에서도 argument vector가 유지되는지 설명 |
 
 학습자는 예측 전에 shell context(기본 `IFS`, glob fixture, 필요한 환경값)를 확인한 뒤 source line의
 final argv를 **실행 전에** 적는다. 관찰·설명 후 잘못된 quoting을 수정하고 새로운 입력으로 transfer한다.

@@ -46,16 +46,16 @@ Pydantic, retry, async는 prerequisite가 아니다. 필요한 unit에서 도입
 
 ## Learning path
 
-| Unit | 핵심 질문 | Material |
-| --- | --- | --- |
-| 0. Start | SDK를 실행할 최소 환경은 무엇인가? | [Bundle](textbook/00-start/README.md) |
-| 1. Client → Response | 한 번의 SDK call에서 무엇을 보내고 무엇을 받는가? | [Bundle](textbook/01-client-request-response/README.md) |
-| 2. Conversation state | 다음 turn의 context를 누가 소유하는가? | [Bundle](textbook/02-conversation-state/README.md) |
-| 3. Failure boundaries | Python call 하나가 몇 HTTP attempt를 만들 수 있는가? | [Bundle](textbook/03-failure-boundaries/README.md) |
-| 4. Structured Outputs | 언제 model output을 typed application data로 받아들여도 되는가? | [Bundle](textbook/04-structured-outputs/README.md) |
-| 5. Function Calling | 누가 tool을 제안하고 누가 실제 code를 실행하는가? | [Bundle](textbook/05-function-calling/README.md) |
-| 6. Streaming + async | intermediate event와 final state를 어떻게 구분하는가? | planned |
-| 7. Integration | SDK boundary를 application code에서 어떻게 작고 testable하게 유지하는가? | planned |
+| Unit                  | 핵심 질문                                                                | Material                                                |
+| --------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------- |
+| 0. Start              | SDK를 실행할 최소 환경은 무엇인가?                                       | [Bundle](textbook/00-start/README.md)                   |
+| 1. Client → Response  | 한 번의 SDK call에서 무엇을 보내고 무엇을 받는가?                        | [Bundle](textbook/01-client-request-response/README.md) |
+| 2. Conversation state | 다음 turn의 context를 누가 소유하는가?                                   | [Bundle](textbook/02-conversation-state/README.md)      |
+| 3. Failure boundaries | Python call 하나가 몇 HTTP attempt를 만들 수 있는가?                     | [Bundle](textbook/03-failure-boundaries/README.md)      |
+| 4. Structured Outputs | 언제 model output을 typed application data로 받아들여도 되는가?          | [Bundle](textbook/04-structured-outputs/README.md)      |
+| 5. Function Calling   | 누가 tool을 제안하고 누가 실제 code를 실행하는가?                        | [Bundle](textbook/05-function-calling/README.md)        |
+| 6. Streaming + async  | intermediate event와 final state를 어떻게 구분하는가?                    | planned                                                 |
+| 7. Integration        | SDK boundary를 application code에서 어떻게 작고 testable하게 유지하는가? | planned                                                 |
 
 Unit 0~5의 textbook은 unit directory bundle이다. 각 bundle의 `README.md`가 교본 entrypoint이고, 그 unit에서 사용하는
 runnable playground와 supporting code를 같은 directory에 둔다.

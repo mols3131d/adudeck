@@ -556,14 +556,14 @@ deterministic code bug
 
 ## 16. State-based debugging matrix
 
-| 관측 state | 먼저 의심할 범위 | 아직 우선순위가 낮은 것 |
-| --- | --- | --- |
-| Dag가 목록에 없음 | parse/import/Dag Processor | task business logic |
-| Task가 `queued`에 오래 있음 | execution capacity, pool, executor path | task 내부 마지막 SQL |
-| Task가 `up_for_retry` | exception + retry policy + side-effect safety | Dag 전체 재작성 |
-| Task가 `failed` | terminal task failure evidence | downstream code부터 보기 |
-| downstream `upstream_failed` | upstream terminal state | downstream function bug부터 보기 |
-| Task `success`, output 이상 | external side effect/invariant | scheduler가 실행 안 했다고 가정 |
+| 관측 state                   | 먼저 의심할 범위                              | 아직 우선순위가 낮은 것          |
+| ---------------------------- | --------------------------------------------- | -------------------------------- |
+| Dag가 목록에 없음            | parse/import/Dag Processor                    | task business logic              |
+| Task가 `queued`에 오래 있음  | execution capacity, pool, executor path       | task 내부 마지막 SQL             |
+| Task가 `up_for_retry`        | exception + retry policy + side-effect safety | Dag 전체 재작성                  |
+| Task가 `failed`              | terminal task failure evidence                | downstream code부터 보기         |
+| downstream `upstream_failed` | upstream terminal state                       | downstream function bug부터 보기 |
+| Task `success`, output 이상  | external side effect/invariant                | scheduler가 실행 안 했다고 가정  |
 
 state는 UI decoration이 아니라 **다음 investigation의 검색 공간을 줄이는 index**다.
 

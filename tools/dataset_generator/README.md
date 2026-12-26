@@ -36,11 +36,11 @@ data/
 users 1 ── N orders 1 ── N order_items N ── 1 products
 ```
 
-| File | Main columns |
-| --- | --- |
-| `users.csv` | `user_id`, `name`, `email`, `city`, `created_at` |
-| `products.csv` | `product_id`, `name`, `category`, `price` |
-| `orders.csv` | `order_id`, `user_id`, `status`, `created_at`, `total_amount` |
+| File              | Main columns                                                        |
+| ----------------- | ------------------------------------------------------------------- |
+| `users.csv`       | `user_id`, `name`, `email`, `city`, `created_at`                    |
+| `products.csv`    | `product_id`, `name`, `category`, `price`                           |
+| `orders.csv`      | `order_id`, `user_id`, `status`, `created_at`, `total_amount`       |
 | `order_items.csv` | `order_item_id`, `order_id`, `product_id`, `quantity`, `unit_price` |
 
 현재 generator는 다음 invariant를 보장한다.

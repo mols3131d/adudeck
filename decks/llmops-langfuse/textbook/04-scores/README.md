@@ -160,10 +160,10 @@ A와 B를 같은 값으로 만들면 experiment에서 다음 질문에 답할 �
 - evaluator infrastructure가 깨졌나?
 - score ingestion이 누락됐나?
 
-[`test_score_evidence.py`](test_score_evidence.py)는 이 distinction을 직접 검증한다.
+[`test_score_evidence.py`](../../tests/test_score_evidence.py)는 이 distinction을 직접 검증한다.
 
 ```bash
-python textbook/04-scores/test_score_evidence.py
+python tests/test_score_evidence.py
 ```
 
 특히 evaluator가 exception을 내는 test에서는 score recorder가 비어 있어야 한다.
@@ -173,12 +173,12 @@ python textbook/04-scores/test_score_evidence.py
 현재 Langfuse score에는 Numeric, Boolean, Categorical, Text 같은 형태가 있다. SDK에는 correction과 같은 추가
 score type도 존재하지만, 이 deck의 core에서는 아래 네 가지로 reasoning을 연습한다.
 
-| 평가 질문 | 적합한 형태 | 이유 |
-| --- | --- | --- |
-| schema validation에 통과했는가? | Boolean | pass/fail contract |
-| retrieval relevance가 0~1 중 어느 정도인가? | Numeric | 연속적인 정도 |
-| `good / partial / bad` 중 어디인가? | Categorical | 순수 숫자보다 category 의미가 중요 |
-| reviewer가 근거를 자유롭게 기록하는가? | Text | 자유형 설명 |
+| 평가 질문                                   | 적합한 형태 | 이유                               |
+| ------------------------------------------- | ----------- | ---------------------------------- |
+| schema validation에 통과했는가?             | Boolean     | pass/fail contract                 |
+| retrieval relevance가 0~1 중 어느 정도인가? | Numeric     | 연속적인 정도                      |
+| `good / partial / bad` 중 어디인가?         | Categorical | 순수 숫자보다 category 의미가 중요 |
+| reviewer가 근거를 자유롭게 기록하는가?      | Text        | 자유형 설명                        |
 
 모든 것을 `0.83` 같은 숫자로 바꾸면 정밀해 보일 수 있지만, 숫자가 무엇을 의미하는지 설명할 수 없다면 좋은 metric이
 아니다.

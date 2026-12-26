@@ -43,11 +43,11 @@ checkout()
 
 **스팬(span)은 instrumented operation 하나를 시간 범위와 함께 표현하는 기록**이라고 생각하면 된다.
 
-| 코드 이름 | 이 예제에서 표현하는 operation |
-| --- | --- |
-| `checkout` | 주문 한 건 처리 |
-| `validate_cart` | 장바구니 검증 |
-| `charge_payment` | 결제 |
+| 코드 이름        | 이 예제에서 표현하는 operation |
+| ---------------- | ------------------------------ |
+| `checkout`       | 주문 한 건 처리                |
+| `validate_cart`  | 장바구니 검증                  |
+| `charge_payment` | 결제                           |
 
 관련 span을 한 논리적 실행으로 연결한 것이 trace다.
 
@@ -151,11 +151,11 @@ resource.attributes.service.name
 
 세 span을 표로 옮긴다.
 
-| span | trace_id | span_id | parent_id |
-| --- | --- | --- | --- |
-| checkout |  |  |  |
-| validate_cart |  |  |  |
-| charge_payment |  |  |  |
+| span           | trace_id | span_id | parent_id |
+| -------------- | -------- | ------- | --------- |
+| checkout       |          |         |           |
+| validate_cart  |          |         |           |
+| charge_payment |          |         |           |
 
 다음 관계가 실제 출력에서 성립하는지 확인한다.
 
@@ -226,12 +226,12 @@ charge_payment.parent_id = C
 
 다음 span 기록을 발견했다고 하자. T, A, B, C, D는 실제 식별자 대신 붙인 이름표다.
 
-| name | trace_id | span_id | parent_id |
-| --- | --- | --- | --- |
-| read_file | T | C | B |
-| parse_file | T | B | A |
-| save_result | T | D | A |
-| import_job | T | A | null |
+| name        | trace_id | span_id | parent_id |
+| ----------- | -------- | ------- | --------- |
+| read_file   | T        | C       | B         |
+| parse_file  | T        | B       | A         |
+| save_result | T        | D       | A         |
+| import_job  | T        | A       | null      |
 
 다음 조건을 가정한다.
 

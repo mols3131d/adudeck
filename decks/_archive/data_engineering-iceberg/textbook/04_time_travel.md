@@ -52,10 +52,10 @@ uv run python scripts/inspect_lab.py
 
 ## Time Travel과 rollback
 
-| 작업 | 현재 metadata 변경 | 결과 |
-| --- | --- | --- |
-| Time Travel | 없음 | 선택한 과거 상태를 읽음 |
-| Rollback | 있음 | 과거 snapshot을 다시 현재 상태로 지정 |
+| 작업        | 현재 metadata 변경 | 결과                                  |
+| ----------- | ------------------ | ------------------------------------- |
+| Time Travel | 없음               | 선택한 과거 상태를 읽음               |
+| Rollback    | 있음               | 과거 snapshot을 다시 현재 상태로 지정 |
 
 과거 snapshot과 참조 파일을 만료하거나 삭제하면 해당 시점은 더 이상 읽을 수 없습니다.
 

@@ -3,7 +3,7 @@
 이 단원에서는 첫 교본에서 본 단일 `invoke`를 **두 번 호출**한다. 첫 호출의 메시지가 다음 호출에
 남는지, 다른 대화의 기록과 섞이는지, 실행마다 전달하는 값이 어디에 나타나는지 실험한다.
 [실행 파일](../../playground/02-state-context/state_context.py)과
-[검증 파일](../../playground/02-state-context/test_state_context.py)을 함께 사용한다.
+[검증 파일](../../tests/test_state_context.py)을 함께 사용한다.
 
 ## 1. 입력에 메시지를 다시 넣었는데 왜 이전 대화를 기억하지 못할까?
 
@@ -60,11 +60,11 @@ agent = create_agent(
 
 실행 순서와 예상되는 관찰 값은 다음과 같다.
 
-| 호출 | thread | context.label | 모델 호출 전 메시지 수 | 모델 호출 후 수 |
-| --- | --- | --- | --- | --- |
-| 1 | thread-a | run-1 | 1 | 2 |
-| 2 | thread-a | run-2 | 3 | 4 |
-| 3 | thread-b | run-3 | 1 | 2 |
+| 호출 | thread   | context.label | 모델 호출 전 메시지 수 | 모델 호출 후 수 |
+| ---- | -------- | ------------- | ---------------------- | --------------- |
+| 1    | thread-a | run-1         | 1                      | 2               |
+| 2    | thread-a | run-2         | 3                      | 4               |
+| 3    | thread-b | run-3         | 1                      | 2               |
 
 두 번째 호출에 `run-2`라는 context를 주더라도 첫 번째 호출의 `run-1`이 두 번째 호출의
 runtime context로 남지 않는다. 반대로 메시지는 두 번의 호출에서 누적되어 4개가 된다. 서로 다른
@@ -93,7 +93,7 @@ node-style hook은 state update dict(예: `{"messages": [...]}`)를 반환해 �
 
 ```bash
 uv run --project decks/ai-langchain --locked python decks/ai-langchain/playground/02-state-context/state_context.py
-uv run --project decks/ai-langchain --locked python decks/ai-langchain/playground/02-state-context/test_state_context.py
+uv run --project decks/ai-langchain --locked python decks/ai-langchain/tests/test_state_context.py
 ```
 
 실행 전에 **(a) 세 호출의 메시지 개수, (b) 앞/뒤 hook의 개수, (c) 세 번째 호출에 첫 thread의

@@ -270,14 +270,14 @@ data_interval_start                  data_interval_end
 
 표도 직접 채운다.
 
-| 의미 | 실제 관측값 |
-| --- | --- |
-| logical date | |
-| data interval start | |
-| data interval end | |
-| DagRun start | |
-| TaskInstance start | |
-| TaskInstance end | |
+| 의미                | 실제 관측값 |
+| ------------------- | ----------- |
+| logical date        |             |
+| data interval start |             |
+| data interval end   |             |
+| DagRun start        |             |
+| TaskInstance start  |             |
+| TaskInstance end    |             |
 
 값이 서로 다르다고 이상한 것이 아니다. **각 timestamp의 의미가 다르다.**
 
@@ -432,12 +432,12 @@ ls -lt lab/output/schedule-*.json | head
 
 ## 13. catchup과 backfill의 차이를 runtime evidence로 설명한다
 
-| 질문 | catchup | backfill |
-| --- | --- | --- |
-| 누가 시작하는가 | normal scheduler policy | 명시적 historical operation |
-| 무엇을 정하는가 | 과거 interval을 자동 생성할지 | 지정 range를 재처리할지 |
-| `catchup=False`와 공존 가능한가 | 자동 catchup은 비활성 | explicit backfill은 가능 |
-| 관측 evidence | scheduled DagRun 생성 pattern | backfill run / operation |
+| 질문                            | catchup                       | backfill                    |
+| ------------------------------- | ----------------------------- | --------------------------- |
+| 누가 시작하는가                 | normal scheduler policy       | 명시적 historical operation |
+| 무엇을 정하는가                 | 과거 interval을 자동 생성할지 | 지정 range를 재처리할지     |
+| `catchup=False`와 공존 가능한가 | 자동 catchup은 비활성         | explicit backfill은 가능    |
+| 관측 evidence                   | scheduled DagRun 생성 pattern | backfill run / operation    |
 
 둘의 이름을 암기하기보다 lab에서 **catchup=False인 Dag도 explicit backfill할 수 있음**을 확인하면 boundary가 선명해진다.
 

@@ -537,14 +537,14 @@ evidence다.
 
 각 layer에는 다른 evidence가 있다.
 
-| Layer | 먼저 볼 evidence |
-| --- | --- |
-| Definition | `dags list`, import errors, Dag Processor log |
-| DagRun | UI run list, `dags list-runs`, `dag_run` metadata |
-| Dependency | Grid, TaskInstance state |
-| Scheduling | scheduler log, TaskInstance intermediate state |
-| Execution | task log, try number, process/runtime error |
-| Side effect | output file, database/object storage/API 결과 |
+| Layer       | 먼저 볼 evidence                                  |
+| ----------- | ------------------------------------------------- |
+| Definition  | `dags list`, import errors, Dag Processor log     |
+| DagRun      | UI run list, `dags list-runs`, `dag_run` metadata |
+| Dependency  | Grid, TaskInstance state                          |
+| Scheduling  | scheduler log, TaskInstance intermediate state    |
+| Execution   | task log, try number, process/runtime error       |
+| Side effect | output file, database/object storage/API 결과     |
 
 ## Practice
 
@@ -573,13 +573,13 @@ evidence다.
 
 실제 한 run을 골라 다음 표를 직접 만든다.
 
-| 항목 | UI | CLI | metadata probe | task log/output |
-| --- | --- | --- | --- | --- |
-| dag_id | | | | |
-| run_id | | | | |
-| transform state | | | | |
-| try_number | | | | |
-| 실제 output 존재 여부 | | | | |
+| 항목                  | UI  | CLI | metadata probe | task log/output |
+| --------------------- | --- | --- | -------------- | --------------- |
+| dag_id                |     |     |                |                 |
+| run_id                |     |     |                |                 |
+| transform state       |     |     |                |                 |
+| try_number            |     |     |                |                 |
+| 실제 output 존재 여부 |     |     |                |                 |
 
 표의 모든 cell이 같은 값을 가져야 하는 것은 아니다. 왜 어떤 관측면에는 값이 없거나 다른 표현을 쓰는지 설명한다.
 

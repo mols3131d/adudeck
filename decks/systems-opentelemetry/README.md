@@ -70,18 +70,18 @@ Logs와 GenAI telemetry는 core tracing/metrics 경계를 이해한 뒤 별도 e
 
 ## Learning path
 
-| Unit | 핵심 질문 | Material |
-| --- | --- | --- |
-| 0. Intro | 무엇을 관찰하고 어떤 질문에 답할 것인가? | [Intro](textbook/00-intro/README.md) |
-| 1. Setup | 같은 dependency 환경에서 실습을 시작할 수 있는가? | [Setup](textbook/01-setup/README.md) |
-| 2. First trace | 한 process 안에서 span은 어떻게 trace로 연결되는가? | [First trace](textbook/02-first-trace/README.md) |
-| 3. Span data + failure | span에는 어떤 상태와 실패 evidence를 남겨야 하는가? | [Span data + failure](textbook/03-span-data-failure/README.md) |
-| 4. Resource + API/SDK | 무엇의 telemetry이고, 누가 만들고 처리하는가? | [Resource + API/SDK](textbook/04-resource-api-sdk/README.md) |
-| 5. Instrumentation | manual과 automatic instrumentation은 무엇이 다른가? | [Instrumentation](textbook/05-instrumentation/README.md) |
-| 6. Propagation | 두 service의 span은 어떻게 하나의 trace가 되는가? | [Propagation](textbook/06-propagation/README.md) |
-| 7. OTLP + Collector | telemetry가 application process 밖으로 어떻게 이동하는가? | [OTLP + Collector](textbook/07-otlp-collector/README.md) |
-| 8. Metrics | 어떤 상태를 어떤 metric instrument로 표현해야 하는가? | [Metrics](textbook/08-metrics/README.md) |
-| 9. Diagnosis | telemetry가 끊겼을 때 어느 boundary부터 확인해야 하는가? | [Diagnosis](textbook/09-diagnosis/README.md) |
+| Unit                   | 핵심 질문                                                 | Material                                                       |
+| ---------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
+| 0. Intro               | 무엇을 관찰하고 어떤 질문에 답할 것인가?                  | [Intro](textbook/00-intro/README.md)                           |
+| 1. Setup               | 같은 dependency 환경에서 실습을 시작할 수 있는가?         | [Setup](textbook/01-setup/README.md)                           |
+| 2. First trace         | 한 process 안에서 span은 어떻게 trace로 연결되는가?       | [First trace](textbook/02-first-trace/README.md)               |
+| 3. Span data + failure | span에는 어떤 상태와 실패 evidence를 남겨야 하는가?       | [Span data + failure](textbook/03-span-data-failure/README.md) |
+| 4. Resource + API/SDK  | 무엇의 telemetry이고, 누가 만들고 처리하는가?             | [Resource + API/SDK](textbook/04-resource-api-sdk/README.md)   |
+| 5. Instrumentation     | manual과 automatic instrumentation은 무엇이 다른가?       | [Instrumentation](textbook/05-instrumentation/README.md)       |
+| 6. Propagation         | 두 service의 span은 어떻게 하나의 trace가 되는가?         | [Propagation](textbook/06-propagation/README.md)               |
+| 7. OTLP + Collector    | telemetry가 application process 밖으로 어떻게 이동하는가? | [OTLP + Collector](textbook/07-otlp-collector/README.md)       |
+| 8. Metrics             | 어떤 상태를 어떤 metric instrument로 표현해야 하는가?     | [Metrics](textbook/08-metrics/README.md)                       |
+| 9. Diagnosis           | telemetry가 끊겼을 때 어느 boundary부터 확인해야 하는가?  | [Diagnosis](textbook/09-diagnosis/README.md)                   |
 
 전체 textbook navigation과 outcome coverage는 [textbook index](textbook/README.md)에 정리한다.
 
@@ -97,7 +97,7 @@ Logs와 GenAI telemetry는 core tracing/metrics 경계를 이해한 뒤 별도 e
 [`uv.lock`](uv.lock)은 core tracing/metrics 실습의 실제 실행 dependency를 고정한다. Unit 5의 Flask/zero-code와 Unit 7의
 OTLP HTTP exporter는 해당 장에서 direct version을 고정한 `uv --with` 환경으로 격리한다.
 
-이 보조 환경은 core lockfile과 같은 transitive reproducibility claim을 갖지 않는다. 대신 merge gate의 external runtime
+이 보조 환경은 core lockfile과 같은 transitive reproducibility claim을 갖지 않는다. 대신 별도로 실행하는 external runtime
 acceptance가 지정된 direct version으로 Unit 5와 Unit 7의 실제 learner path를 실행해 current compatibility를 확인한다.
 향후 transitive dependency 재현성이 별도 요구사항이 되면 dedicated lock/group으로 승격할 수 있지만, 현재 curriculum
 contract를 위해 core lock을 불필요하게 확장하지 않는다.
@@ -107,7 +107,7 @@ contract를 위해 core lock을 불필요하게 확장하지 않는다.
 외부 service가 필요 없는 core evidence:
 
 ```bash
-mise run test:opentelemetry-deck
+mise run test opentelemetry-deck
 ```
 
 Flask zero-code와 실제 Collector container까지 포함하는 external acceptance:
@@ -119,7 +119,7 @@ mise run test:opentelemetry-acceptance
 두 번째 command는 dependency를 처음 resolve할 네트워크 연결과 실행 가능한 Docker daemon이 필요하다. Collector port는
 localhost에만 publish하며, acceptance test가 만든 container는 종료 시 정리한다.
 
-Repository CI의 `ci/validated`는 core validation과 external acceptance가 모두 성공해야 통과하도록 구성한다.
+두 검증 모두 필요할 때 직접 실행한다.
 
 ## Build progress
 

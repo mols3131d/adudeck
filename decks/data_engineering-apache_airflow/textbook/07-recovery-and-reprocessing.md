@@ -17,12 +17,12 @@ catchup
 
 ## 1. 네 mechanism을 한 표로 구분한다
 
-| Mechanism | 대상 | 반복을 시작하는 주체 | 핵심 질문 |
-| --- | --- | --- | --- |
-| retry | 같은 logical TaskInstance의 next try | retry policy / scheduler | 아직 automatic retry가 남았는가? |
-| clear / re-run | existing DagRun의 selected TaskInstance | 명시적 operator action | 이미 끝난 task를 다시 열어야 하는가? |
-| backfill | 과거 logical intervals | explicit historical operation | 누락된 과거 runs를 만들어 처리해야 하는가? |
-| catchup | 과거 timetable intervals | normal scheduling policy | scheduler가 과거 intervals를 자동 생성할 것인가? |
+| Mechanism      | 대상                                    | 반복을 시작하는 주체          | 핵심 질문                                        |
+| -------------- | --------------------------------------- | ----------------------------- | ------------------------------------------------ |
+| retry          | 같은 logical TaskInstance의 next try    | retry policy / scheduler      | 아직 automatic retry가 남았는가?                 |
+| clear / re-run | existing DagRun의 selected TaskInstance | 명시적 operator action        | 이미 끝난 task를 다시 열어야 하는가?             |
+| backfill       | 과거 logical intervals                  | explicit historical operation | 누락된 과거 runs를 만들어 처리해야 하는가?       |
+| catchup        | 과거 timetable intervals                | normal scheduling policy      | scheduler가 과거 intervals를 자동 생성할 것인가? |
 
 이 표를 command lookup table로 쓰지 않는다.
 

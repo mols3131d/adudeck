@@ -52,12 +52,12 @@ answer
 
 Failure contract를 추출한다.
 
-| 근거 | 값 |
-| --- | --- |
-| Input fact | `days_since_delivery=10` |
-| 기대 동작 | `eligible=true` |
-| 정책 불변식 | `policy_days=14` |
-| Failure mode | `refund-eligibility` |
+| 근거         | 값                       |
+| ------------ | ------------------------ |
+| Input fact   | `days_since_delivery=10` |
+| 기대 동작    | `eligible=true`          |
+| 정책 불변식  | `policy_days=14`         |
+| Failure mode | `refund-eligibility`     |
 
 이렇게 바꾸면 다음 이점이 있다.
 
@@ -70,11 +70,11 @@ Failure contract를 추출한다.
 
 가장 중요한 구조는 다음이다.
 
-| 필드 | 역할 |
-| --- | --- |
-| `input` | Application에 다시 넣을 조건 |
+| 필드              | 역할                                 |
+| ----------------- | ------------------------------------ |
+| `input`           | Application에 다시 넣을 조건         |
 | `expected_output` | Evaluator가 사용할 expected contract |
-| `metadata` | Case의 설명과 grouping context |
+| `metadata`        | Case의 설명과 grouping context       |
 
 예:
 
@@ -206,7 +206,7 @@ Live upload 전에 다음을 답한다.
 실행:
 
 ```bash
-python textbook/05-datasets/test_dataset_case.py
+python tests/test_dataset_case.py
 ```
 
 Test는 다음을 확인한다.
@@ -306,15 +306,15 @@ item change history를 version으로 다루고, schema 자체는 같은 방식�
 
 ### 재현 가치
 
- 다시 발생하면 중요한 실패인가? 향후 변경으로 회귀할 가능성이 있는가?
+다시 발생하면 중요한 실패인가? 향후 변경으로 회귀할 가능성이 있는가?
 
 ### 판정 가능성
 
- expected behavior를 설명할 수 있고, evaluator가 관찰할 근거가 있는가?
+expected behavior를 설명할 수 있고, evaluator가 관찰할 근거가 있는가?
 
 ### 안전한 보존
 
- PII·secret·confidential data를 제거하거나 synthetic form으로 바꾸면서도 실패 조건을 재현할 수 있는가?
+PII·secret·confidential data를 제거하거나 synthetic form으로 바꾸면서도 실패 조건을 재현할 수 있는가?
 
 처음 dataset은 작아도 된다.
 

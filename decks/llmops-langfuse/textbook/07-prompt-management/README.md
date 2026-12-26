@@ -72,11 +72,11 @@ Debugging에서는 항상 묻는다.
 
 Prompt를 변경하면 새 **immutable version**이 생기지만, **label은 version을 가리키는 mutable routing pointer**다.
 
-| Version | Label 예시 | 의미 |
-| --- | --- | --- |
-| 20 | `production` | 현재 운영에 선택된 version |
-| 21 | `staging` | 검증 중인 candidate |
-| 22 | `latest` | 가장 최근에 생성된 version |
+| Version | Label 예시   | 의미                       |
+| ------- | ------------ | -------------------------- |
+| 20      | `production` | 현재 운영에 선택된 version |
+| 21      | `staging`    | 검증 중인 candidate        |
+| 22      | `latest`     | 가장 최근에 생성된 version |
 
 Version은 **“과거에 무엇을 실행했는가?”**, label은 **“지금 어느 version을 선택할 것인가?”**에 답한다. 최신 version 22가
 있어도 production은 20을 가리킬 수 있다. 새 version의 생성은 production 승인과 다르다.
@@ -110,12 +110,12 @@ uv run python textbook/07-prompt-management/prompt_versioning.py \
 
 Bootstrap은 다음 상태를 구분한다.
 
-| 기존 상태 | 처리 |
-| --- | --- |
-| Prompt 이름 자체가 없음 | Synthetic chat prompt를 생성하고 `staging` label 연결 |
-| Prompt는 있지만 `staging` label이 없음 | 기존 `latest`/version history를 변경하지 않고 중단 |
-| `staging`이 같은 synthetic content를 가리킴 | 기존 prompt 재사용, 새 version은 생성하지 않음 |
-| `staging`이 다른 content를 가리킴 | 덮어쓰지 않고 중단 |
+| 기존 상태                                   | 처리                                                  |
+| ------------------------------------------- | ----------------------------------------------------- |
+| Prompt 이름 자체가 없음                     | Synthetic chat prompt를 생성하고 `staging` label 연결 |
+| Prompt는 있지만 `staging` label이 없음      | 기존 `latest`/version history를 변경하지 않고 중단    |
+| `staging`이 같은 synthetic content를 가리킴 | 기존 prompt 재사용, 새 version은 생성하지 않음        |
+| `staging`이 다른 content를 가리킴           | 덮어쓰지 않고 중단                                    |
 
 학습 script가 기존 project의 prompt를 조용히 변경하지 않게 하는 것이 핵심이다.
 
@@ -299,7 +299,7 @@ generation이 하나의 prompt context를 공유한다면 **`propagate_attribute
 실행:
 
 ```bash
-python textbook/07-prompt-management/test_prompt_versioning.py
+python tests/test_prompt_versioning.py
 ```
 
 Test는 다음 contract를 확인한다.

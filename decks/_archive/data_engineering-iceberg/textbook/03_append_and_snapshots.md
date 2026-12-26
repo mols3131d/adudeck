@@ -88,12 +88,12 @@ uv run python scripts/inspect_lab.py
 
 ## 파일 이름 해석
 
-| 파일 | 역할 |
-| --- | --- |
-| `data/*.parquet` | 실제 주문 행 |
-| `metadata/*-m0.avro` | data file 경로와 통계를 가진 manifest |
-| `metadata/snap-*.avro` | snapshot의 manifest 목록 |
-| `metadata/*.metadata.json` | schema, snapshot 이력, 현재 snapshot |
+| 파일                       | 역할                                  |
+| -------------------------- | ------------------------------------- |
+| `data/*.parquet`           | 실제 주문 행                          |
+| `metadata/*-m0.avro`       | data file 경로와 통계를 가진 manifest |
+| `metadata/snap-*.avro`     | snapshot의 manifest 목록              |
+| `metadata/*.metadata.json` | schema, snapshot 이력, 현재 snapshot  |
 
 ## 흔한 실수
 

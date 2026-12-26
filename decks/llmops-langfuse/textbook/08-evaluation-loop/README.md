@@ -35,11 +35,11 @@ production observation
 
 ## 1. Online과 offline은 서로 다른 uncertainty를 줄인다
 
-| 구분 | Online observation | Offline evaluation |
-| --- | --- | --- |
+| 구분          | Online observation                                                                | Offline evaluation                                                   |
+| ------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | 무엇을 보는가 | 실제 사용자 입력, orchestration path, provider 동작, latency/cost, 예상 밖의 실패 | 고정된 dataset snapshot과 evaluator로 동일한 case를 반복 실행한 결과 |
-| 강점 | 미처 예상하지 못한 failure 발견 | Known failure 재현과 candidate 변경 효과 비교 |
-| 한계 | Input, prompt, model, retrieval, 외부 조건을 통제하기 어려움 | Dataset이 production의 모든 입력 분포를 대표하지는 않음 |
+| 강점          | 미처 예상하지 못한 failure 발견                                                   | Known failure 재현과 candidate 변경 효과 비교                        |
+| 한계          | Input, prompt, model, retrieval, 외부 조건을 통제하기 어려움                      | Dataset이 production의 모든 입력 분포를 대표하지는 않음              |
 
 둘은 대체재가 아니다.
 **Production에서 실패를 발견하고 → offline에서 통제해 비교하고 → release 후 다시 production을 관찰한다.**
@@ -51,11 +51,11 @@ production observation
 
 Trace를 검토해 중요한 failure를 찾고, mechanism을 설명한 다음, **판정 가능한 질문**과 가장 단순한 evaluator를 정한다.
 
-| 단계 | 환불 정책 예시 |
-| --- | --- |
+| 단계        | 환불 정책 예시                                                          |
+| ----------- | ----------------------------------------------------------------------- |
 | 관찰된 실패 | 올바른 정책 문서를 retrieval했지만 답변에서 eligibility를 반대로 설명함 |
-| 판정 질문 | 최종 output의 `eligible` 값이 expected policy outcome과 같은가? |
-| Evaluator | Structured deterministic equality check |
+| 판정 질문   | 최종 output의 `eligible` 값이 expected policy outcome과 같은가?         |
+| Evaluator   | Structured deterministic equality check                                 |
 
 이렇게 정의해야 `quality=0.7`이라는 숫자보다 무엇을 고쳐야 하는지 분명해진다.
 
@@ -283,10 +283,10 @@ human reference
 
 ## 6. `score=0`과 evaluation failure는 다른 사건이다
 
-| Case | Application | Evaluator | 결과 |
-| --- | --- | --- | --- |
-| A | 정상 실행 | 정상 실행, 판정은 실패 | `score=0` (평가 완료) |
-| B | 정상 실행 | Timeout | `evaluator_error` (평가 미완료) |
+| Case | Application | Evaluator              | 결과                            |
+| ---- | ----------- | ---------------------- | ------------------------------- |
+| A    | 정상 실행   | 정상 실행, 판정은 실패 | `score=0` (평가 완료)           |
+| B    | 정상 실행   | Timeout                | `evaluator_error` (평가 미완료) |
 
 B를 `0`점으로 바꾸면 infrastructure failure가 품질 실패로 보이고, 평균에서 조용히 제외하면 coverage 문제가 가려진다.
 
@@ -297,10 +297,10 @@ error·evaluator error·missing score 건수를 분리해 보고한다.
 
 같은 case에서도 baseline과 candidate의 평가 상태가 다를 수 있다.
 
-| Case | Baseline | Candidate |
-| --- | --- | --- |
-| A | `scored 1.0` | `evaluator_error` |
-| B | `application_error` | `scored 1.0` |
+| Case | Baseline            | Candidate         |
+| ---- | ------------------- | ----------------- |
+| A    | `scored 1.0`        | `evaluator_error` |
+| B    | `application_error` | `scored 1.0`      |
 
 따라서 row 하나에 shared `status`만 두면 한쪽의 실패를 표현할 수 없다.
 
@@ -324,9 +324,9 @@ Code는 생성 시점에 `NaN`, `Inf`, 범위 밖 점수를 거부한다. Releas
 ## 8. 평균은 같은 paired population에서 계산한다
 
 | Case | Baseline | Candidate |
-| --- | --- | --- |
-| A | `1.0` | missing |
-| B | missing | `1.0` |
+| ---- | -------- | --------- |
+| A    | `1.0`    | missing   |
+| B    | missing  | `1.0`     |
 
 각각의 평가된 값만 평균내면 둘 다 `1.0`처럼 보인다. 하지만 **양쪽에서 모두 평가된 case는 0개**이므로 품질 차이를 계산할
 근거가 없다.
@@ -337,11 +337,11 @@ Code는 생성 시점에 `NaN`, `Inf`, 범위 밖 점수를 거부한다. Releas
 
 ## 9. Regression은 before/after transition이다
 
-| Baseline → Candidate | 해석 | Code lab의 critical case |
-| --- | --- | --- |
-| PASS → FAIL | 새 regression | `1.0 → 0.0`: `critical regression` |
-| FAIL → FAIL | 기존 실패가 남아 있음 | `0.0 → 0.0`: `critical candidate failure` |
-| FAIL → PASS | 수정으로 개선됨 | `0.0 → 1.0`: improvement |
+| Baseline → Candidate | 해석                  | Code lab의 critical case                  |
+| -------------------- | --------------------- | ----------------------------------------- |
+| PASS → FAIL          | 새 regression         | `1.0 → 0.0`: `critical regression`        |
+| FAIL → FAIL          | 기존 실패가 남아 있음 | `0.0 → 0.0`: `critical candidate failure` |
+| FAIL → PASS          | 수정으로 개선됨       | `0.0 → 1.0`: improvement                  |
 
 Critical case가 candidate에서 실패했다는 사실만으로 regression이라고 부르면 안 된다.
 **새 변경이 실패를 만들었는지, 기존 실패를 아직 해결하지 못했는지** 구분해야 진단 방향이 달라진다.
@@ -408,7 +408,7 @@ paired_coverage
 
 ## 12. Contract tests가 고정하는 failure semantics
 
-[`test_release_gate.py`](test_release_gate.py)는 다음을 검사한다.
+[`test_release_gate.py`](../../tests/test_release_gate.py)는 다음을 검사한다.
 
 ```text
 baseline scored / candidate evaluator error
@@ -434,13 +434,13 @@ code에서는 하나의 None으로 뭉갬
 
 ## 13. 평균이 올라도 release가 막힐 수 있다
 
-| 지표 | 관찰 결과 |
-| --- | --- |
-| Paired correctness | `0.88 → 0.91` |
-| p95 latency | `1.2s → 1.5s` |
-| Critical refund case | PASS → FAIL |
-| Candidate evaluator error | 2건 |
-| Paired coverage | `0.98` |
+| 지표                      | 관찰 결과     |
+| ------------------------- | ------------- |
+| Paired correctness        | `0.88 → 0.91` |
+| p95 latency               | `1.2s → 1.5s` |
+| Critical refund case      | PASS → FAIL   |
+| Candidate evaluator error | 2건           |
+| Paired coverage           | `0.98`        |
 
 평균은 개선됐지만 **critical case 100% pass**, **evaluation gap 0건**이라는 정책에는 실패한다. 결론은
 **DO NOT RELEASE**다.
@@ -468,12 +468,12 @@ Critical regression trace를 열어 **input·expected output·dataset version**�
 Evaluation review는 **aggregate → segment → example**을 왕복한다. Aggregate는 전체 방향, segment는 category·failure
 mode별 편차, example은 실제 item trace의 실패 mechanism을 보여 준다.
 
-| Segment | Score |
-| --- | ---: |
-| Overall | 0.91 |
-| Refund | 0.98 |
-| Shipping | 0.93 |
-| Subscription | 0.61 |
+| Segment      | Score |
+| ------------ | ----: |
+| Overall      |  0.91 |
+| Refund       |  0.98 |
+| Shipping     |  0.93 |
+| Subscription |  0.61 |
 
 Overall만 보면 subscription의 낮은 성능이 가려진다. 그래서 dataset metadata와 failure taxonomy가 분석 축이 된다.
 

@@ -80,7 +80,7 @@ provider를 호출하지 않고 인증 승인 게이트와 결과 ID invariant�
 
 ```bash
 uv run --project decks/ai-langchain --locked python \
-  decks/ai-langchain/playground/05-live-provider/test_live_agent.py
+  decks/ai-langchain/tests/test_live_agent.py
 ```
 
 이 테스트는 **실제 provider에 연결하지 않는다**. `--execute` 없이 실행했을 때 비용이

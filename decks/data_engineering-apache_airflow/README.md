@@ -54,15 +54,15 @@ external output is correct
 
 Curriculum unit과 file 생성 번호는 같지 않다. **아래 순서를 학습 순서로 사용한다.**
 
-| Unit | 핵심 질문 | Textbook |
-| --- | --- | --- |
-| U1 Runtime mental model | definition과 runtime identity는 어떻게 다른가? | [01 Mental model](textbook/01-mental-model.md) |
-| U2 Authoring/loading | source는 언제 Dag/Task definition이 되는가? | [04 Authoring/loading](textbook/04-authoring-and-loading.md) |
-| U3 Time model | logical date/data interval과 wall-clock은 어떻게 다른가? | [02 Scheduling](textbook/02-scheduling-and-data-intervals.md) |
-| U4 Task lifecycle | dependency, failure, retry, side effect는 어떻게 연결되는가? | [03 Task design/state](textbook/03-task-design-and-state.md) |
-| U5 Data/config boundary | Param, XCom, data, config, credential의 owner는 누구인가? | [05 Data/config boundaries](textbook/05-data-and-configuration-boundaries.md) |
-| U6 Recovery/reprocessing | retry, clear/re-run, backfill, catchup은 언제 다른가? | [07 Recovery/reprocessing](textbook/07-recovery-and-reprocessing.md) |
-| U7 Integration | 최소 evidence로 workflow를 설계·진단·수정할 수 있는가? | [06 Cumulative integration](textbook/06-cumulative-integration.md) |
+| Unit                     | 핵심 질문                                                    | Textbook                                                                      |
+| ------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| U1 Runtime mental model  | definition과 runtime identity는 어떻게 다른가?               | [01 Mental model](textbook/01-mental-model.md)                                |
+| U2 Authoring/loading     | source는 언제 Dag/Task definition이 되는가?                  | [04 Authoring/loading](textbook/04-authoring-and-loading.md)                  |
+| U3 Time model            | logical date/data interval과 wall-clock은 어떻게 다른가?     | [02 Scheduling](textbook/02-scheduling-and-data-intervals.md)                 |
+| U4 Task lifecycle        | dependency, failure, retry, side effect는 어떻게 연결되는가? | [03 Task design/state](textbook/03-task-design-and-state.md)                  |
+| U5 Data/config boundary  | Param, XCom, data, config, credential의 owner는 누구인가?    | [05 Data/config boundaries](textbook/05-data-and-configuration-boundaries.md) |
+| U6 Recovery/reprocessing | retry, clear/re-run, backfill, catchup은 언제 다른가?        | [07 Recovery/reprocessing](textbook/07-recovery-and-reprocessing.md)          |
+| U7 Integration           | 최소 evidence로 workflow를 설계·진단·수정할 수 있는가?       | [06 Cumulative integration](textbook/06-cumulative-integration.md)            |
 
 상세 outcome/dependency/coverage는 [Basic Curriculum Plan](docs/curriculum.md)이 source of truth다.
 
@@ -127,15 +127,15 @@ bash lab/scripts/reset.sh
 
 ## Validation boundary
 
-Repository CI가 통과해도 learner-visible Airflow runtime을 자동으로 검증한 것은 아니다.
+저장소 공통 검사만으로는 학습자가 실행할 Airflow 환경이 정상적으로 작동하는지 알 수 없다.
 
-| Evidence | 말할 수 있는 것 |
-| --- | --- |
-| repository CI | committed tree의 deterministic checks |
-| primary-doc review | version-sensitive command/API expectation |
-| local discovery/test | source와 local execution surface |
-| standalone run | actual DagRun/TaskInstance runtime evidence |
-| output inspection | external business side effect |
+| Evidence             | 말할 수 있는 것                             |
+| -------------------- | ------------------------------------------- |
+| `mise run check`     | 저장소 공통 검사 결과                       |
+| primary-doc review   | version-sensitive command/API expectation   |
+| local discovery/test | source와 local execution surface            |
+| standalone run       | actual DagRun/TaskInstance runtime evidence |
+| output inspection    | external business side effect               |
 
 특히 UI/CLI/metadata와 external output은 서로 다른 responsibility를 관찰한다.
 

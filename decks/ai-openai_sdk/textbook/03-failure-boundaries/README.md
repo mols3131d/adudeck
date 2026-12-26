@@ -89,20 +89,20 @@ MAX_RETRIES = 0
 표를 직접 채운다.
 
 | status | max_retries | observed request_count | exception type |
-| ---: | ---: | ---: | --- |
-| 400 | 2 | | |
-| 429 | 2 | | |
-| 500 | 2 | | |
-| 429 | 0 | | |
+| -----: | ----------: | ---------------------: | -------------- |
+|    400 |           2 |                        |                |
+|    429 |           2 |                        |                |
+|    500 |           2 |                        |                |
+|    429 |           0 |                        |                |
 
 ## 3.4 실패 boundary를 구분한다
 
-| Boundary | 예 | 먼저 볼 evidence |
-| --- | --- | --- |
-| local configuration | credential/configuration 누락 | local exception |
-| transport / timeout | connection failure, timeout | `APIConnectionError`, `APITimeoutError` |
-| API status | 400, 429, 5xx | `APIStatusError` 계열, status, request ID |
-| application interpretation | expected output/state 없음 | returned `Response`와 application rule |
+| Boundary                   | 예                            | 먼저 볼 evidence                          |
+| -------------------------- | ----------------------------- | ----------------------------------------- |
+| local configuration        | credential/configuration 누락 | local exception                           |
+| transport / timeout        | connection failure, timeout   | `APIConnectionError`, `APITimeoutError`   |
+| API status                 | 400, 429, 5xx                 | `APIStatusError` 계열, status, request ID |
+| application interpretation | expected output/state 없음    | returned `Response`와 application rule    |
 
 중요한 등식:
 

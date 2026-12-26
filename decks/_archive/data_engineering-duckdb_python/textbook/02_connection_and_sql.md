@@ -104,11 +104,11 @@ with connect_database(database_path, read_only=True) as con:
 
 ## `execute()`와 `sql()`
 
-| API | 적합한 용도 | 반환 형태 |
-| :--- | :--- | :--- |
-| `con.execute()` | DB-API 스타일 실행, parameter binding | connection/result cursor |
-| `con.sql()` | relation 기반 query 구성 | `DuckDBPyRelation` |
-| `duckdb.sql()` | 간단한 단발성 query | global connection relation |
+| API             | 적합한 용도                           | 반환 형태                  |
+| :-------------- | :------------------------------------ | :------------------------- |
+| `con.execute()` | DB-API 스타일 실행, parameter binding | connection/result cursor   |
+| `con.sql()`     | relation 기반 query 구성              | `DuckDBPyRelation`         |
+| `duckdb.sql()`  | 간단한 단발성 query                   | global connection relation |
 
 ## Checklist
 

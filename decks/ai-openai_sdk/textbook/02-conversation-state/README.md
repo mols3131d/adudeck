@@ -161,11 +161,11 @@ boundary다.
 
 ## 2.4 세 방식을 같은 질문으로 비교한다
 
-| 방식 | call 사이에 application이 보관하는 핵심 state | 다음 call 연결 | remote state / lifetime 관점 |
-| --- | --- | --- | --- |
-| manual history | prior input/output items | history 전체를 `input`으로 보냄 | 이 lab은 `store=False`; next-turn context는 application이 직접 보관 |
-| lineage | `response.id` | `previous_response_id` | Response는 기본적으로 30일 저장되므로 remote Response lifetime에 의존 |
-| Conversation | `conversation.id` | 같은 `conversation` 사용 | Conversation item은 일반 Response의 30일 TTL 대상이 아니며 명시적 lifecycle 관리가 필요 |
+| 방식           | call 사이에 application이 보관하는 핵심 state | 다음 call 연결                  | remote state / lifetime 관점                                                            |
+| -------------- | --------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
+| manual history | prior input/output items                      | history 전체를 `input`으로 보냄 | 이 lab은 `store=False`; next-turn context는 application이 직접 보관                     |
+| lineage        | `response.id`                                 | `previous_response_id`          | Response는 기본적으로 30일 저장되므로 remote Response lifetime에 의존                   |
+| Conversation   | `conversation.id`                             | 같은 `conversation` 사용        | Conversation item은 일반 Response의 30일 TTL 대상이 아니며 명시적 lifecycle 관리가 필요 |
 
 중요한 것은 "어떤 API가 더 멋진가"가 아니다.
 

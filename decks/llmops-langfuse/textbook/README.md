@@ -18,32 +18,32 @@ Observe
 
 각 기능은 loop에서 맡는 **evidence 역할**로 이해한다.
 
-| 개념 | 어떤 근거를 남기는가 |
-| --- | --- |
-| Trace / Observation | Application 실행 |
-| Generation | Model/provider 호출 |
-| Score | 평가 결과 |
-| Dataset Item | 다시 검증할 case |
-| Dataset Version | 비교 대상 집합의 조건 |
-| Experiment | 통제된 변경 비교 |
-| Prompt Version | 변경된 application 조건의 식별자 중 하나 |
-| Release Policy | 평가 근거를 행동으로 바꾸는 기준 |
+| 개념                | 어떤 근거를 남기는가                     |
+| ------------------- | ---------------------------------------- |
+| Trace / Observation | Application 실행                         |
+| Generation          | Model/provider 호출                      |
+| Score               | 평가 결과                                |
+| Dataset Item        | 다시 검증할 case                         |
+| Dataset Version     | 비교 대상 집합의 조건                    |
+| Experiment          | 통제된 변경 비교                         |
+| Prompt Version      | 변경된 application 조건의 식별자 중 하나 |
+| Release Policy      | 평가 근거를 행동으로 바꾸는 기준         |
 
 ## 이 교본을 읽는 순서
 
 가능하면 0장부터 8장까지 순서대로 진행한다.
 
-| Unit | 핵심 competence | 다음 장에 필요한 이유 |
-| --- | --- | --- |
-| [0. AI Engineering Loop](00-ai-engineering-loop/README.md) | observation과 evaluation을 분리하고 전체 개선 loop를 설명한다 | 이후 기능을 product feature가 아니라 evidence 역할로 이해한다 |
-| [1. First Trace](01-first-trace/README.md) | current execution context가 observation topology를 만드는 방식을 설명한다 | auto instrumentation과 distributed parentage를 이해하는 기반이다 |
-| [2. Trace Design](02-trace-design/README.md) | stable operation identity와 run-specific correlation을 분리한다 | 나중에 filter, dataset promotion, evaluation target을 신뢰할 수 있다 |
-| [3. OpenAI Integration](03-openai-integration/README.md) | provider telemetry와 application meaning의 ownership을 분리한다 | generation evidence를 평가와 experiment에 연결할 수 있다 |
-| [4. Scores](04-scores/README.md) | evaluator 질문, target, score semantics를 설계한다 | 실행 결과를 평가 가능한 evidence로 바꾼다 |
-| [5. Datasets](05-datasets/README.md) | production failure를 안전한 reusable case로 보존한다 | 같은 failure를 다음 변경에서도 다시 시험할 수 있다 |
-| [6. Experiments](06-experiments/README.md) | 같은 cases와 evaluator 아래 baseline/candidate를 비교한다 | aggregate와 item-level regression을 함께 판단한다 |
-| [7. Prompt Management](07-prompt-management/README.md) | prompt version identity를 실제 generation과 연결한다 | “무엇을 바꿨는가?”를 evidence chain에 포함한다 |
-| [8. Evaluation Loop](08-evaluation-loop/README.md) | online/offline evidence를 release policy로 연결한다 | 전체 개선 loop를 독립적으로 설계하고 설명한다 |
+| Unit                                                       | 핵심 competence                                                           | 다음 장에 필요한 이유                                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [0. AI Engineering Loop](00-ai-engineering-loop/README.md) | observation과 evaluation을 분리하고 전체 개선 loop를 설명한다             | 이후 기능을 product feature가 아니라 evidence 역할로 이해한다        |
+| [1. First Trace](01-first-trace/README.md)                 | current execution context가 observation topology를 만드는 방식을 설명한다 | auto instrumentation과 distributed parentage를 이해하는 기반이다     |
+| [2. Trace Design](02-trace-design/README.md)               | stable operation identity와 run-specific correlation을 분리한다           | 나중에 filter, dataset promotion, evaluation target을 신뢰할 수 있다 |
+| [3. OpenAI Integration](03-openai-integration/README.md)   | provider telemetry와 application meaning의 ownership을 분리한다           | generation evidence를 평가와 experiment에 연결할 수 있다             |
+| [4. Scores](04-scores/README.md)                           | evaluator 질문, target, score semantics를 설계한다                        | 실행 결과를 평가 가능한 evidence로 바꾼다                            |
+| [5. Datasets](05-datasets/README.md)                       | production failure를 안전한 reusable case로 보존한다                      | 같은 failure를 다음 변경에서도 다시 시험할 수 있다                   |
+| [6. Experiments](06-experiments/README.md)                 | 같은 cases와 evaluator 아래 baseline/candidate를 비교한다                 | aggregate와 item-level regression을 함께 판단한다                    |
+| [7. Prompt Management](07-prompt-management/README.md)     | prompt version identity를 실제 generation과 연결한다                      | “무엇을 바꿨는가?”를 evidence chain에 포함한다                       |
+| [8. Evaluation Loop](08-evaluation-loop/README.md)         | online/offline evidence를 release policy로 연결한다                       | 전체 개선 loop를 독립적으로 설계하고 설명한다                        |
 
 ## 학습 방법
 
@@ -63,12 +63,12 @@ Observe
 
 서로 다른 검증 수준을 같은 성공으로 취급하지 않는다.
 
-| 수준 | 직접 확인하는 근거 | 증명하지 못하는 것 |
-| --- | --- | --- |
-| **1. Credential-free teaching contract** | 교본 코드의 control flow, payload, application ownership, comparison/release 로직 | 실제 SDK 또는 Cloud 동작 |
-| **2. Installed SDK contract** | Langfuse/OpenAI import, public API, wrapper·experiment signature, prompt/dataset/score 표면 | Live project에서의 실행 성공 |
-| **3. Live integration evidence** | Trace ingestion, auto generation, usage/latency, score, dataset provenance, experiment UI, prompt-version linkage | 실제 production 분포의 품질 |
-| **4. Production evidence** | 실제 failure 분포, latency/cost, 예외 경로, 사용자 의견 불일치, 평가 누락 차원 | 통제된 비교 실험의 인과 관계 |
+| 수준                                     | 직접 확인하는 근거                                                                                                | 증명하지 못하는 것           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **1. Credential-free teaching contract** | 교본 코드의 control flow, payload, application ownership, comparison/release 로직                                 | 실제 SDK 또는 Cloud 동작     |
+| **2. Installed SDK contract**            | Langfuse/OpenAI import, public API, wrapper·experiment signature, prompt/dataset/score 표면                       | Live project에서의 실행 성공 |
+| **3. Live integration evidence**         | Trace ingestion, auto generation, usage/latency, score, dataset provenance, experiment UI, prompt-version linkage | 실제 production 분포의 품질  |
+| **4. Production evidence**               | 실제 failure 분포, latency/cost, 예외 경로, 사용자 의견 불일치, 평가 누락 차원                                    | 통제된 비교 실험의 인과 관계 |
 
 특히 **offline pass는 production success가 아니다.** 학습용 local test가 통과했다고 Langfuse Cloud나 provider를 실제로
 호출한 것으로 설명하지 않는다.

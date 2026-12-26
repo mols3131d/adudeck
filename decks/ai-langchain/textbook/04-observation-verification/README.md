@@ -6,7 +6,7 @@
 단계별 산출물을 검증한다.
 
 [관찰 실습](../../playground/04-observation-verification/trace_and_recovery.py)과
-[실행 테스트](../../playground/04-observation-verification/test_trace_and_recovery.py)를 사용한다.
+[실행 테스트](../../tests/test_trace_and_recovery.py)를 사용한다.
 
 ## 1. 최종 응답과 실행 증거는 무엇이 다른가?
 
@@ -69,13 +69,13 @@ def report_failure(
 
 중요한 차이는 다음과 같다.
 
-| 구분 | middleware 없음 | middleware 있음 |
-| --- | --- | --- |
-| 도구 함수 호출 | 1회 | 1회 |
-| 함수에서 발생한 오류 | `ValueError` | `ValueError` |
-| 호출자에게 보이는 형태 | Python 예외 전파 | `status="error"`인 `ToolMessage` |
-| 이후 모델 호출 | 이루어지지 않음 | 이루어짐 |
-| 결과 의미 | 실행 실패 | 실패가 복구된 것이 아니라 **오류를 보고한 응답** |
+| 구분                   | middleware 없음  | middleware 있음                                  |
+| ---------------------- | ---------------- | ------------------------------------------------ |
+| 도구 함수 호출         | 1회              | 1회                                              |
+| 함수에서 발생한 오류   | `ValueError`     | `ValueError`                                     |
+| 호출자에게 보이는 형태 | Python 예외 전파 | `status="error"`인 `ToolMessage`                 |
+| 이후 모델 호출         | 이루어지지 않음  | 이루어짐                                         |
+| 결과 의미              | 실행 실패        | 실패가 복구된 것이 아니라 **오류를 보고한 응답** |
 
 예외를 평범한 `"success"` 문자열로 바꾸면 호출자는 실패를 감지하기 어렵다. 이번 예시는
 `ToolMessage.status`를 명시적으로 `error`로 두어 실패를 성공으로 오인하지 않게 한다.
@@ -89,7 +89,7 @@ def report_failure(
 
 ```bash
 uv run --project decks/ai-langchain --locked python decks/ai-langchain/playground/04-observation-verification/trace_and_recovery.py
-uv run --project decks/ai-langchain --locked python decks/ai-langchain/playground/04-observation-verification/test_trace_and_recovery.py
+uv run --project decks/ai-langchain --locked python decks/ai-langchain/tests/test_trace_and_recovery.py
 ```
 
 관찰 결과가 예측과 다르면 단순히 테스트를 완화하지 말고 **어느 단계의 상태를 잘못 이해했는지**

@@ -101,14 +101,14 @@ state는 무엇인가?
 
 같은 source를 다음 표로 추적한다.
 
-| 단계 | 확인되는 것 | 아직 확인되지 않은 것 |
-| --- | --- | --- |
-| file exists | source가 filesystem에 있음 | import 성공 |
-| import/parse | Python/Dag definition을 만들 수 있음 | scheduler-backed run |
-| discovery | Dag ID/task graph를 찾을 수 있음 | task 성공 |
-| `tasks test` / `dags test` | local execution 가능 | scheduler가 실제 run을 진행했다는 증거 |
-| DagRun exists | runtime execution identity 존재 | 모든 task 성공 |
-| TaskInstance success | 해당 runtime work 성공 | external data correctness 전체 |
+| 단계                       | 확인되는 것                          | 아직 확인되지 않은 것                  |
+| -------------------------- | ------------------------------------ | -------------------------------------- |
+| file exists                | source가 filesystem에 있음           | import 성공                            |
+| import/parse               | Python/Dag definition을 만들 수 있음 | scheduler-backed run                   |
+| discovery                  | Dag ID/task graph를 찾을 수 있음     | task 성공                              |
+| `tasks test` / `dags test` | local execution 가능                 | scheduler가 실제 run을 진행했다는 증거 |
+| DagRun exists              | runtime execution identity 존재      | 모든 task 성공                         |
+| TaskInstance success       | 해당 runtime work 성공               | external data correctness 전체         |
 
 Airflow 3.3.1 CLI의 `tasks test`는 dependency check나 DB state recording 없이 task instance를 test하는 local surface다.
 따라서 다음 등식은 틀리다.
@@ -201,11 +201,11 @@ bash lab/scripts/snapshot.sh adudeck_u2_authoring_starter
 
 두 실행을 다음 축으로 비교한다.
 
-| 질문 | local test | scheduler-backed run |
-| --- | --- | --- |
-| task code를 실행할 수 있는가 | 예 | 예 |
-| scheduler가 runtime state를 진행하는가 | 핵심 대상 아님 | 예 |
-| DagRun/TaskInstance identity를 cross-view로 추적하는가 | 제한적 | 핵심 evidence |
+| 질문                                                   | local test     | scheduler-backed run |
+| ------------------------------------------------------ | -------------- | -------------------- |
+| task code를 실행할 수 있는가                           | 예             | 예                   |
+| scheduler가 runtime state를 진행하는가                 | 핵심 대상 아님 | 예                   |
+| DagRun/TaskInstance identity를 cross-view로 추적하는가 | 제한적         | 핵심 evidence        |
 
 ### Step C — parse failure를 일부러 만든다
 

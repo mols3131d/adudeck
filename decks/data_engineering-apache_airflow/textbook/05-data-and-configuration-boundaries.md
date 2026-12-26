@@ -15,14 +15,14 @@ version-controlled workflow policy
 
 ## 1. 여섯 surface를 한 표로 시작한다
 
-| 값의 역할 | 기본 후보 |
-| --- | --- |
-| run마다 caller가 선택하는 input | Param |
-| task 사이의 작은 orchestration metadata | XCom / TaskFlow return |
-| 실제 business data | external storage |
-| runtime/deployment에 따라 달라지는 shared config | Variable |
-| external system endpoint / credential | Connection |
-| code review와 함께 바뀌는 workflow policy | Dag code |
+| 값의 역할                                        | 기본 후보              |
+| ------------------------------------------------ | ---------------------- |
+| run마다 caller가 선택하는 input                  | Param                  |
+| task 사이의 작은 orchestration metadata          | XCom / TaskFlow return |
+| 실제 business data                               | external storage       |
+| runtime/deployment에 따라 달라지는 shared config | Variable               |
+| external system endpoint / credential            | Connection             |
+| code review와 함께 바뀌는 workflow policy        | Dag code               |
 
 이 표는 절대 규칙이 아니다. 선택 이유를 설명하기 위한 starting point다.
 
@@ -181,14 +181,14 @@ environment / metadata DB / secrets backend / ...
 6. row count 1000 미만이면 pipeline을 실패시킨다.
 ```
 
-| 요구 | owner/channel | 이유 |
-| --- | --- | --- |
-| region | Param | run마다 선택하는 logical input |
-| 10 GB rows | external storage | actual business data |
-| staged location | XCom | downstream이 data를 찾는 identifier |
-| API host | Connection/runtime config | external endpoint |
-| API token | Connection/secrets-backed config | credential |
-| min row count | Dag code | workflow policy로 version review |
+| 요구            | owner/channel                    | 이유                                |
+| --------------- | -------------------------------- | ----------------------------------- |
+| region          | Param                            | run마다 선택하는 logical input      |
+| 10 GB rows      | external storage                 | actual business data                |
+| staged location | XCom                             | downstream이 data를 찾는 identifier |
+| API host        | Connection/runtime config        | external endpoint                   |
+| API token       | Connection/secrets-backed config | credential                          |
+| min row count   | Dag code                         | workflow policy로 version review    |
 
 마지막 항목이 중요하다. Airflow에 Variable 기능이 있다는 이유만으로 모든 constant를 metadata/config surface로 옮기지
 않는다.
@@ -204,14 +204,14 @@ Dag ID: adudeck_u5_boundaries_starter
 
 실행 전에 표를 채운다.
 
-| 값 | 예상 owner |
-| --- | --- |
-| `region` | |
-| fixture rows | |
-| `dataset_path` | |
-| `adudeck_environment` | |
-| `adudeck_demo_api` | |
-| Connection password | |
+| 값                    | 예상 owner |
+| --------------------- | ---------- |
+| `region`              |            |
+| fixture rows          |            |
+| `dataset_path`        |            |
+| `adudeck_environment` |            |
+| `adudeck_demo_api`    |            |
+| Connection password   |            |
 
 `standalone`을 시작한 뒤 `region=apac`으로 trigger한다.
 
@@ -271,12 +271,12 @@ stage task가 dataset 전체를 return하도록 바꾸자는 제안이 있다.
 
 ## 11. Validation boundary
 
-| Evidence | 검증하는 것 |
-| --- | --- |
-| source inspection | intended ownership |
-| Param trigger/validation | run-input contract |
-| snapshot/XCom evidence | orchestration metadata flow |
-| output file | business data side effect |
+| Evidence                       | 검증하는 것                              |
+| ------------------------------ | ---------------------------------------- |
+| source inspection              | intended ownership                       |
+| Param trigger/validation       | run-input contract                       |
+| snapshot/XCom evidence         | orchestration metadata flow              |
+| output file                    | business data side effect                |
 | Variable/Connection resolution | runtime config/access config가 resolve됨 |
 
 특히 environment-backed Variable/Connection이 resolve된다는 evidence와 metadata DB row가 존재한다는 evidence를 같은

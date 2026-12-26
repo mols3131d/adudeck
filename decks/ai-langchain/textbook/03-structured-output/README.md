@@ -5,7 +5,7 @@
 요청하게 하고, LangChain이 **schema를 검증한 결과**와 실패 시 **재시도 경로**를 직접 관찰한다.
 
 [실행 코드](../../playground/03-structured-output/structured_response.py)와
-[테스트](../../playground/03-structured-output/test_structured_response.py)는 모두 고정된 fake model
+[테스트](../../tests/test_structured_response.py)는 모두 고정된 fake model
 응답을 사용한다. 실제 provider 계정이나 API key는 필요 없다.
 
 ## 1. 구조가 맞는 것과 의미가 맞는 것은 다른 문제다
@@ -37,11 +37,11 @@ LangChain은 structured output 전략으로 provider-native JSON/schema 출력�
 
 ## 2. 예측할 세 가지 경로
 
-| 실행 | 첫 모델 요청 | 처리 | 관찰 대상 |
-| --- | --- | --- | --- |
-| `valid` | `Rating(score=4)` | schema를 통과 | `structured_response.score == 4` |
+| 실행     | 첫 모델 요청      | 처리                        | 관찰 대상                         |
+| -------- | ----------------- | --------------------------- | --------------------------------- |
+| `valid`  | `Rating(score=4)` | schema를 통과               | `structured_response.score == 4`  |
 | `repair` | `Rating(score=9)` | 오류 피드백을 모델에 돌려줌 | 두 번째 요청에서 `score=4`로 수정 |
-| `reject` | `Rating(score=9)` | 재시도하지 않음 | 예외가 호출자에게 전파 |
+| `reject` | `Rating(score=9)` | 재시도하지 않음             | 예외가 호출자에게 전파            |
 
 **주의:** `repair`의 두 번째 응답은 테스트가 미리 준비한 값이다. LangChain이 피드백 메시지를
 되돌려주는 것은 실습으로 확인할 수 있지만, 실제 모델이 언제나 피드백을 이해해 올바른 값을
@@ -84,7 +84,7 @@ ID를 확인하면 어떤 요청이 검증 오류를 냈고 어떤 요청이 최
 uv run --project decks/ai-langchain --locked python decks/ai-langchain/playground/03-structured-output/structured_response.py --scenario valid
 uv run --project decks/ai-langchain --locked python decks/ai-langchain/playground/03-structured-output/structured_response.py --scenario repair
 uv run --project decks/ai-langchain --locked python decks/ai-langchain/playground/03-structured-output/structured_response.py --scenario reject
-uv run --project decks/ai-langchain --locked python decks/ai-langchain/playground/03-structured-output/test_structured_response.py
+uv run --project decks/ai-langchain --locked python decks/ai-langchain/tests/test_structured_response.py
 ```
 
 테스트는 Pydantic 경계 검증뿐 아니라 실제 `create_agent` 실행 결과에서

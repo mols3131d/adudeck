@@ -53,17 +53,17 @@ evidence를 generation에 기록한다.
 
 반면 `support-turn`은 OpenAI가 알 수 없는 application 의미다.
 
-| 질문 | 주된 owner |
-| --- | --- |
-| 이 요청은 어떤 business operation인가? | application instrumentation |
-| 어느 model을 호출했는가? | provider integration |
-| provider에 실제로 어떤 input이 전달됐는가? | provider integration |
-| provider가 어떤 output을 반환했는가? | provider integration |
-| retrieval은 언제, 왜 수행됐는가? | application instrumentation |
-| user/session은 무엇인가? | application context |
-| token usage와 provider latency는 얼마인가? | provider integration |
-| 최종 답변이 정책상 올바른가? | evaluator / domain rule |
-| 어떤 값을 trace에 남기면 안 되는가? | application privacy policy |
+| 질문                                       | 주된 owner                  |
+| ------------------------------------------ | --------------------------- |
+| 이 요청은 어떤 business operation인가?     | application instrumentation |
+| 어느 model을 호출했는가?                   | provider integration        |
+| provider에 실제로 어떤 input이 전달됐는가? | provider integration        |
+| provider가 어떤 output을 반환했는가?       | provider integration        |
+| retrieval은 언제, 왜 수행됐는가?           | application instrumentation |
+| user/session은 무엇인가?                   | application context         |
+| token usage와 provider latency는 얼마인가? | provider integration        |
+| 최종 답변이 정책상 올바른가?               | evaluator / domain rule     |
+| 어떤 값을 trace에 남기면 안 되는가?        | application privacy policy  |
 
 자동 instrumentation은 **provider boundary에서 관찰 가능한 것**을 자동화한다. Application semantics까지 추론해 주지는
 않는다.
@@ -362,10 +362,10 @@ answer 생성 성공
 
 ## 11. Credential-free contract test
 
-[`test_openai_integration.py`](test_openai_integration.py)는 외부 API 없이 application-side contract를 검증한다.
+[`test_openai_integration.py`](../../tests/test_openai_integration.py)는 외부 API 없이 application-side contract를 검증한다.
 
 ```bash
-python textbook/03-openai-integration/test_openai_integration.py
+python tests/test_openai_integration.py
 ```
 
 검증하는 것:

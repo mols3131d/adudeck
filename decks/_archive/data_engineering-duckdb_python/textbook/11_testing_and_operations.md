@@ -97,14 +97,14 @@ def test_profile_partition() -> None:
 
 ## 운영 원칙
 
-| 원칙 | 적용 방식 |
-| :--- | :--- |
-| Reproducibility | input, SQL, output path를 명시한다. |
-| Idempotency | partition overwrite 또는 replace semantics를 사용한다. |
-| Validation | row count, null rate, schema를 확인한다. |
-| Isolation | test마다 별도 database를 사용한다. |
-| Read safety | 분석기는 `read_only=True`로 연결한다. |
-| Observability | query duration, input count, output count를 기록한다. |
+| 원칙            | 적용 방식                                              |
+| :-------------- | :----------------------------------------------------- |
+| Reproducibility | input, SQL, output path를 명시한다.                    |
+| Idempotency     | partition overwrite 또는 replace semantics를 사용한다. |
+| Validation      | row count, null rate, schema를 확인한다.               |
+| Isolation       | test마다 별도 database를 사용한다.                     |
+| Read safety     | 분석기는 `read_only=True`로 연결한다.                  |
+| Observability   | query duration, input count, output count를 기록한다.  |
 
 ## 자주 발생하는 문제
 

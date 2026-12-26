@@ -63,15 +63,15 @@ Production storage나 distributed deployment는 범위 밖이다. Local Airflow 
 
 다음 표를 먼저 채운다.
 
-| 항목 | 내 설계 |
-| --- | --- |
-| DagRun input | |
-| stage logical output | |
-| task 사이 XCom value | |
-| actual business data 위치 | |
-| validate failure condition | |
-| publish side-effect invariant | |
-| retry/re-run에서 유지할 logical identity | |
+| 항목                                     | 내 설계 |
+| ---------------------------------------- | ------- |
+| DagRun input                             |         |
+| stage logical output                     |         |
+| task 사이 XCom value                     |         |
+| actual business data 위치                |         |
+| validate failure condition               |         |
+| publish side-effect invariant            |         |
+| retry/re-run에서 유지할 logical identity |         |
 
 특히 invariant를 code보다 먼저 정한다.
 
@@ -182,12 +182,12 @@ write success
 
 `region=north-pole`을 넣어 input validation failure와 `validate` task exception을 비교한다.
 
-| 질문 | invalid Param | task failure |
-| --- | --- | --- |
-| failure boundary | | |
-| task body까지 도달 | | |
-| retry가 해결 수단인가 | | |
-| first evidence | | |
+| 질문                  | invalid Param | task failure |
+| --------------------- | ------------- | ------------ |
+| failure boundary      |               |              |
+| task body까지 도달    |               |              |
+| retry가 해결 수단인가 |               |              |
+| first evidence        |               |              |
 
 ## 6. Recovery judgment까지 연결한다
 
@@ -305,15 +305,15 @@ symptom
 
 ## 9. Rubric
 
-| Outcome | 통과 evidence | 미통과 신호 |
-| --- | --- | --- |
-| runtime model | Dag/Task와 DagRun/TI identity를 구분 | 모두 "실행"으로 뭉갬 |
-| authoring/loading | parse failure와 task failure를 다른 surface에서 진단 | retry로 import error를 해결하려 함 |
-| time/recovery | logical time과 wall-clock, retry/clear/backfill/catchup 구분 | `now()`로 re-run partition 결정 |
-| task lifecycle | exception + retry policy + current state를 함께 해석 | 첫 exception=terminal failure |
-| data/config | Param/XCom/data/config/credential responsibility 구분 | 모든 값을 하나의 channel로 전달 |
-| diagnosis | cheapest discriminating evidence부터 선택 | 모든 surface를 무조건 수집 |
-| side effect | repeated logical work의 invariant를 검증 | green state만으로 correctness 주장 |
+| Outcome           | 통과 evidence                                                | 미통과 신호                        |
+| ----------------- | ------------------------------------------------------------ | ---------------------------------- |
+| runtime model     | Dag/Task와 DagRun/TI identity를 구분                         | 모두 "실행"으로 뭉갬               |
+| authoring/loading | parse failure와 task failure를 다른 surface에서 진단         | retry로 import error를 해결하려 함 |
+| time/recovery     | logical time과 wall-clock, retry/clear/backfill/catchup 구분 | `now()`로 re-run partition 결정    |
+| task lifecycle    | exception + retry policy + current state를 함께 해석         | 첫 exception=terminal failure      |
+| data/config       | Param/XCom/data/config/credential responsibility 구분        | 모든 값을 하나의 channel로 전달    |
+| diagnosis         | cheapest discriminating evidence부터 선택                    | 모든 surface를 무조건 수집         |
+| side effect       | repeated logical work의 invariant를 검증                     | green state만으로 correctness 주장 |
 
 모든 항목을 완벽한 prose로 작성할 필요는 없다. **판단 근거와 evidence가 재현 가능하면 된다.**
 

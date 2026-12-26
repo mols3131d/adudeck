@@ -278,10 +278,10 @@ Decorator는 function input/output/timing/error capture를 줄여 준다.
 
 ## 9. Credential-free contract test
 
-[`test_first_trace.py`](test_first_trace.py)는 fake client로 **teaching code 자체의 control flow**를 검증한다.
+[`test_first_trace.py`](../../tests/test_first_trace.py)는 fake client로 **teaching code 자체의 control flow**를 검증한다.
 
 ```bash
-python textbook/01-first-trace/test_first_trace.py
+python tests/test_first_trace.py
 ```
 
 검증:

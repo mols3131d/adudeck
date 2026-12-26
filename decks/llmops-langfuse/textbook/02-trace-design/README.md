@@ -350,11 +350,11 @@ export할 OpenTelemetry span attribute를 내보내기 전에 patch할 수 있�
 
 ## 10. Local contract test
 
-[`test_trace_design.py`](test_trace_design.py)는 credential이나 live Langfuse project 없이 teaching code의 설계
+[`test_trace_design.py`](../../tests/test_trace_design.py)는 credential이나 live Langfuse project 없이 teaching code의 설계
 contract를 검사한다.
 
 ```bash
-python textbook/02-trace-design/test_trace_design.py
+python tests/test_trace_design.py
 ```
 
 검사하는 것:

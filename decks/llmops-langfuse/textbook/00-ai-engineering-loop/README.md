@@ -67,13 +67,13 @@ deploy
 
 각 단계의 data ownership을 구분한다.
 
-| 단계 | 핵심 data | 질문 |
-| --- | --- | --- |
-| Trace | observations | 실제로 무엇이 실행됐나? |
-| Score | evaluation result | 이 실행은 기준을 만족했나? |
-| Dataset | reusable cases | 다시 시험할 사례는 무엇인가? |
-| Experiment | outputs + scores | 변경 전후가 어떻게 달라졌나? |
-| Prompt Management | prompt versions | 어떤 prompt가 실행됐나? |
+| 단계              | 핵심 data         | 질문                         |
+| ----------------- | ----------------- | ---------------------------- |
+| Trace             | observations      | 실제로 무엇이 실행됐나?      |
+| Score             | evaluation result | 이 실행은 기준을 만족했나?   |
+| Dataset           | reusable cases    | 다시 시험할 사례는 무엇인가? |
+| Experiment        | outputs + scores  | 변경 전후가 어떻게 달라졌나? |
+| Prompt Management | prompt versions   | 어떤 prompt가 실행됐나?      |
 
 ## 3. Langfuse는 LLM application의 database가 아니다
 

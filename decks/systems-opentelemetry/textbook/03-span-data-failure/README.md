@@ -43,11 +43,11 @@ OpenTelemetry Semantic Conventions의 현재 error guidance도 handled/retried e
 
 이번 장에서는 다음처럼 나눈다.
 
-| 정보 | 예 | 질문 |
-| --- | --- | --- |
-| attribute | `payment.method=card` | 어떤 조건에서 일어났는가? |
-| attribute | `error.type=__main__.PaymentDeclined` | 어떤 실패 유형인가? |
-| span status | `ERROR` | 이 operation은 최종적으로 실패했는가? |
+| 정보        | 예                                    | 질문                                  |
+| ----------- | ------------------------------------- | ------------------------------------- |
+| attribute   | `payment.method=card`                 | 어떤 조건에서 일어났는가?             |
+| attribute   | `error.type=__main__.PaymentDeclined` | 어떤 실패 유형인가?                   |
+| span status | `ERROR`                               | 이 operation은 최종적으로 실패했는가? |
 
 `error.type`에 exception message 전체를 넣지 않는다. 메시지는 사용자 입력이나 동적 값 때문에 cardinality가 폭발할 수
 있다.

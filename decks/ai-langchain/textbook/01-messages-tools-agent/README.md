@@ -15,10 +15,10 @@ LLM은 텍스트를 예측한다. 도구를 지원하는 모델도 Python 함수
 
 단독 모델 호출과 Agent 실행을 구분하면 책임이 명확해진다.
 
-| 주체 | 하는 일 | 하지 않는 일 |
-| --- | --- | --- |
-| Chat model | 메시지를 읽고 응답을 생성한다. 응답에 tool call이 들어갈 수 있다 | Python 함수를 직접 실행하지 않는다 |
-| Tool | 정해진 인자를 받아 Python 코드를 실행하고 결과·예외를 만든다 | 다음 모델 호출을 스스로 결정하지 않는다 |
+| 주체           | 하는 일                                                              | 하지 않는 일                                       |
+| -------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
+| Chat model     | 메시지를 읽고 응답을 생성한다. 응답에 tool call이 들어갈 수 있다     | Python 함수를 직접 실행하지 않는다                 |
+| Tool           | 정해진 인자를 받아 Python 코드를 실행하고 결과·예외를 만든다         | 다음 모델 호출을 스스로 결정하지 않는다            |
 | `create_agent` | 모델 응답을 해석하고 필요하면 도구를 호출해 결과를 메시지로 전달한다 | 모델이 만든 모든 문장이 사실이라고 검증하지 않는다 |
 
 예를 들어 사용자가 "7의 두 배"를 묻고 모델이 `double(value=7)`을 요청했다고 하자. 이 순간 계산값
@@ -116,7 +116,7 @@ uv run --project decks/ai-langchain --locked python \
 
 ```bash
 uv run --project decks/ai-langchain --locked python \
-  decks/ai-langchain/playground/01-agent-loop/test_first_agent.py
+  decks/ai-langchain/tests/test_first_agent.py
 ```
 
 **검증의 한계:** `ScriptedToolModel`은 실제 LLM이 아니다. 테스트용 응답 두 개를 사전에 정했고, 마지막
