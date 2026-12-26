@@ -23,11 +23,11 @@ resolve_ci_scope_from_stream() {
   local file
   local deck_dir
 
-  while IFS= read -r file; do
+  while IFS= read -r file || [[ -n "$file" ]]; do
     [[ -z "$file" ]] && continue
     file_count=$((file_count + 1))
     case "$file" in
-      mise.toml|pyproject.toml|uv.lock|scripts/*|.github/workflows/*)
+      mise.toml | pyproject.toml | uv.lock | scripts/* | .github/workflows/*)
         broaden=true
         otel_acceptance=true
         reason="shared infrastructure changed (${file})"
@@ -49,7 +49,13 @@ resolve_ci_scope_from_stream() {
         add_otel=true
         otel_acceptance=true
         ;;
-      README.md|AGENTS.md|.editorconfig|.gitattributes|.gitignore|.gitmessage|biome.json|lefthook.yml|rulesync.jsonc|rulesync.lock|docs/*|.inbox/*|.vscode/*|.rulesync/*|.agents/*|.github/copilot-instructions.md|.github/pull_request_template.md|.github/instructions/*|.github/skills/*|.codex/*|.gemini/*|.opencode/*|decks/README.md|decks/AGENTS.md|decks/_archive/*|decks/_backlog/*|decks/computer-science/*|decks/data_engineering-apache_airflow/*)
+      README.md | AGENTS.md | .editorconfig | .gitattributes | .gitignore | .gitmessage | biome.json | lefthook.yml)
+        ;;
+      rulesync.jsonc | rulesync.lock | docs/* | .vscode/* | .rulesync/* | .agents/* | .codex/* | .gemini/* | .opencode/*)
+        ;;
+      .github/copilot-instructions.md | .github/pull_request_template.md | .github/ISSUE_TEMPLATE/* | .github/instructions/* | .github/skills/*)
+        ;;
+      decks/README.md | decks/AGENTS.md | decks/_archive/* | decks/_backlog/* | decks/computer-science/* | decks/data_engineering-apache_airflow/*)
         ;;
       decks/*/*)
         deck_dir="${file#decks/}"
@@ -109,19 +115,26 @@ if [[ "${1:-}" == "--ci-scope" ]]; then
     printf 'test_targets=all\notel_acceptance=true\nscope_reason=merge-base with %s unavailable (fail-safe full scope)\n' "$base_ref"
     exit 0
   fi
-  resolve_ci_scope_from_stream "diff against ${base_ref}" < <(
-    {
-      git -c core.quotePath=false diff --name-only "$merge_base" HEAD
-      git -c core.quotePath=false diff --name-only HEAD
+  # Keep both sides of moves. A failed diff must never look like an empty change.
+  if ! changed="$(
+    git -c core.quotePath=false diff --no-renames --name-only "$merge_base" HEAD -- &&
+      git -c core.quotePath=false diff --no-renames --name-only HEAD -- &&
       git -c core.quotePath=false ls-files --others --exclude-standard
-    } | sort -u
-  )
+  )"; then
+    printf 'test_targets=all\notel_acceptance=true\nscope_reason=change detection failed (fail-safe full scope)\n'
+    exit 0
+  fi
+  resolve_ci_scope_from_stream "diff against ${base_ref}" <<<"$changed"
   exit 0
 fi
 
 if command -v mise >/dev/null 2>&1; then
-  eval "$(mise env -s bash 2>/dev/null)" || true
+  mise_env="$(mise env -s bash)"
+  eval "$mise_env"
 fi
+
+# uv must select the environment belonging to each project.
+unset UV_PROJECT_ENVIRONMENT
 
 if [[ "$#" -eq 0 ]]; then
   if [[ -n "${CI_TEST_TARGETS:-}" ]]; then
@@ -135,7 +148,7 @@ fi
 
 run_smoke() {
   echo "==> [test:smoke] Running minimal local runtime smoke test..."
-  uv run python -c 'import sys; assert sys.version_info[:2] == (3, 14), f"Expected Python 3.14, got {sys.version}"'
+  uv run --locked python -c 'import sys; assert sys.version_info[:2] == (3, 14), f"Expected Python 3.14, got {sys.version}"'
   echo "==> [test:smoke] Smoke test passed."
 }
 
@@ -341,8 +354,13 @@ run_opentelemetry_acceptance() {
 }
 
 run_scripts() {
-  echo "==> [test:scripts] Checking shell script syntax and CI scope routing..."
-  bash -n scripts/*.sh
+  echo "==> [test:scripts] Checking Bash scripts, GitHub Actions and CI scope routing..."
+  local script
+  for script in scripts/*.sh; do
+    bash -n "$script"
+  done
+  shellcheck scripts/*.sh
+  actionlint
   # Rulesync projections must never be tracked after the migration.
   local tracked_projections
   tracked_projections="$(git ls-files -- \
@@ -362,7 +380,7 @@ run_scripts() {
   grep -Fxq "test_targets=smoke scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
-  scope_out="$(printf '.inbox/2026-11-18/review.md\n' | bash scripts/test.sh --ci-scope --stdin)"
+  scope_out="$(printf '.github/ISSUE_TEMPLATE/01-learning.yml\n.github/pull_request_template.md\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=smoke scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
@@ -378,9 +396,24 @@ run_scripts() {
   grep -Fxq "test_targets=smoke opentelemetry-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=true" <<<"$scope_out"
 
-  scope_out="$(printf 'docs/README.md\nmise.toml\n' | bash scripts/test.sh --ci-scope --stdin)"
+  # Even an unterminated final path can broaden the scope.
+  scope_out="$(printf 'docs/README.md\nmise.toml' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=all" <<<"$scope_out"
   grep -Fxq "otel_acceptance=true" <<<"$scope_out"
+
+  # A valid merge base followed by a failed diff must not select only smoke tests.
+  scope_out="$(
+    # shellcheck disable=SC2329 # The child Bash process calls this exported function.
+    git() {
+      [[ "$1" == merge-base ]] || return 1
+      echo HEAD
+    }
+    export -f git
+    bash scripts/test.sh --ci-scope HEAD
+  )"
+  grep -Fxq "test_targets=all" <<<"$scope_out"
+  grep -Fxq "otel_acceptance=true" <<<"$scope_out"
+  grep -Fq "scope_reason=change detection failed" <<<"$scope_out"
 
   scope_out="$(printf 'decks/unclassified-new-deck/lab.py\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=all" <<<"$scope_out"
@@ -391,9 +424,9 @@ run_scripts() {
   grep -Fxq "otel_acceptance=true" <<<"$scope_out"
 
   scope_out="$(
-    git -c core.quotePath=false ls-files \
-      | grep -Ev '^(mise\.toml|pyproject\.toml|uv\.lock|scripts/|\.github/workflows/)' \
-      | bash scripts/test.sh --ci-scope --stdin
+    git -c core.quotePath=false ls-files |
+      grep -Ev '^(mise\.toml|pyproject\.toml|uv\.lock|scripts/|\.github/workflows/)' |
+      bash scripts/test.sh --ci-scope --stdin
   )"
   grep -Fxq "test_targets=smoke dataset-generator langchain-deck openai-sdk-deck langfuse-deck opentelemetry-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=true" <<<"$scope_out"

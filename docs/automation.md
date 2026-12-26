@@ -9,6 +9,8 @@
 | task entrypoint | mise | 사람, editor, CI가 호출하는 repository task와 orchestration |
 | multi-step workflow | `scripts/` | formatting, testing, setup, update의 실행 순서와 failure boundary |
 | Python project | uv | dependency, lock, `.venv` |
+| Bash | shfmt, ShellCheck | 저장소 스크립트 포맷과 정적 검사 |
+| GitHub Actions | actionlint | 워크플로 문법과 표현식 검사 |
 | Markdown | rumdl | auto-format |
 | JSON/JSONC | Biome | auto-format/check |
 | TOML | Tombi | auto-format/lint |
@@ -17,48 +19,50 @@
 
 ## Local
 
-`mise` binary는 repository setup의 prerequisite다. 설치된 `mise`를 기준으로 다음 entrypoint를 사용한다.
+### 초기 설정과 복구
 
-```bash
-mise run setup
-mise run ci:fast
-```
+Git, Bash, mise를 준비하고 저장소 루트에서 `mise run setup`을 실행한다. 설정 파일을 신뢰할지 묻는 경우 먼저
+`mise.toml`을 검토한다.
 
-`setup`은 `mise.toml`에 선언된 tool을 설치하고 locked dependency, local hook, local Rulesync Skill projection을
-구성한다. version pin이나 lock을 upgrade하지 않는다. 의도적으로 repository-managed tool pin, dependency lock, Rulesync
-dependency/generated state를 갱신할 때만 `mise run update`를 사용한다. 생성 자산은 `.gitignore` 대신 Git의 로컬
-`info/exclude`로 관리하며, `rulesync:generate`가 이를 먼저 설정한다.
+1. mise가 선언된 버전의 도구를 설치한다.
+1. uv가 루트와 `tools/`, 활성 `decks/` 바로 아래에서 잠금 파일이 있는 Python 프로젝트를 각각 동기화한다.
+   동기화 중에는 상위 셸의 `UV_PROJECT_ENVIRONMENT`와 `VIRTUAL_ENV`를 해제하고 프로젝트별 `.venv`를 사용한다.
+   `setup`은 `--locked --inexact`로 필수 의존성을 맞추면서 기존 실습용 선택 패키지를 유지한다.
+1. 기존 Git 커밋 템플릿이 없으면 `.gitmessage`를 설정하고 Lefthook으로 로컬 훅을 설치한다.
+1. Rulesync가 Git의 `info/exclude`를 구성하고 잠긴 외부 스킬을 복원한 뒤 로컬 에이전트 파일을 생성한다.
 
-`ci:fast`는 formatting을 확인하고 로컬 Rulesync projection을 생성·검증한 뒤 테스트를 실행한다. tracked source는 변경하지
-않는다. 필요한 단계만 실행할 때는 `mise run format`, `mise run format:check`, `mise run test` (특정 대상만 검증할 때는
-`mise run test <target...>`) 또는 `mise run rulesync:generate` 같은 개별 task를 사용한다.
+중간에 실패하면 원인을 해결한 뒤 `setup`을 다시 실행한다. 잠금 파일이 맞지 않으면 먼저 선언과 잠금 파일의
+변경 내역을 확인한다. 에이전트 파일만 오래됐다면 `mise run rulesync:generate`로 다시 생성한다.
 
-multi-step 구현은 `scripts/`가 소유하므로 필요하면 직접 호출할 수 있다.
+도구 버전, Python 의존성, 외부 스킬을 의도적으로 갱신할 때는 `mise run update`를 실행한다. Python은 3.14 계열을
+유지한다. `update`에서는 기본 의존성에 없는 패키지가 제거될 수 있다. 실행 후 `mise.toml`, 각 `uv.lock`,
+`rulesync.lock`의 변경을 검토하고 `mise run check`로 검증한다.
 
-```bash
-bash scripts/format.sh
-bash scripts/format.sh --check
-bash scripts/test.sh all
-bash scripts/test.sh smoke scripts
-bash scripts/setup.sh
-bash scripts/update.sh
-```
+### 일상 작업
 
-`format.sh --check`는 파일을 수정하지 않고 Markdown, JSON/JSONC, TOML formatting과 lint drift를 검사한다.
+| 명령 | 실행 범위 |
+| --- | --- |
+| `mise run check` | 포맷, 훅 설정, 기존 에이전트 파일, 기본 테스트 전체 |
+| `mise run check smoke scripts` | 동일한 공통 검사와 루트 Python, 자동화 스크립트 테스트 |
+| `mise run test langchain-deck` | 지정한 테스트만 실행. 여러 대상을 공백으로 구분할 수 있다. |
+| `mise run format:check` | Bash, Markdown, JSON/JSONC, TOML 포맷 검사 |
+| `mise run format` | 포맷 수정 |
 
-local hook은 staged file의 formatting 문제를 수정하고 수정된 file을 다시 stage한다. full-repository script로 대체하지
-않는다.
+`check`는 추적 파일과 에이전트 파일을 수정하지 않는다. 테스트는 `uv run --locked`로 실행하므로 필요한 경우
+가상환경과 캐시가 갱신된다. 로컬 커밋 훅은 스테이징한 파일의 포맷을 수정하고 다시 스테이징한다.
 
 ## CI
 
 CI는 `ci/validated` 단일 상태 보고를 유지하면서 변경 영향 범위에 비례해 검증한다.
 
-- formatting, hook, Rulesync 로컬 projection, root `smoke`, `scripts` 검증은 모든 실행에서 수행한다.
+- `mise run ci:fast`는 로컬 에이전트 파일을 생성한 다음 `mise run check`를 실행한다. CI는 `CI_TEST_TARGETS`로
+  테스트 범위를 전달하며 `smoke`와 `scripts`는 항상 포함한다.
 - branch push는 `origin/main` 대비 변경 경로(`scripts/test.sh --ci-scope`)를 계산해 영향받는 subproject test와
-  OpenTelemetry external runtime acceptance만 선택 실행한다.
+  OpenTelemetry external runtime acceptance만 선택 실행한다. 파일을 옮기면 이전 경로와 새 경로를 모두 반영한다.
+  로컬에서는 `mise run test --ci-scope origin/main`으로 커밋 전 변경까지 포함한 범위를 확인한다.
 - 공통 설정(`mise.toml`, `pyproject.toml`, `uv.lock`, `scripts/*`, `.github/workflows/*`)이나 미분류 경로가 변경되면,
   또는 `main` push·`workflow_dispatch`·base 비교 불가 시에는 전체 테스트와 external acceptance로 fail-safe 확장한다.
-- CI는 formatting drift와 tracked source 변경을 오류로 보고한다. 자동 commit/push는 하지 않는다.
+- CI는 포맷 불일치와 HEAD 대비 추적 파일 변경을 오류로 보고한다. 자동 commit/push는 하지 않는다.
 - Rulesync 생성물은 `info/exclude`로 미추적 상태를 유지한다. 루트 `AGENTS.md`는 추적되는 entrypoint이므로
   Rulesync의 자동 orphan 삭제를 비활성화하며, 사용하지 않는 projection은 경로를 검토한 후 명시적으로 retire한다.
 
@@ -67,7 +71,7 @@ CI는 `ci/validated` 단일 상태 보고를 유지하면서 변경 영향 범�
 언어나 runtime이 실제로 사용될 때만 최소 테스트를 추가한다.
 
 - Python/TypeScript 같은 code에는 작은 smoke/unit test부터 시작한다.
-- repository shell script는 `bash -n scripts/*.sh`로 최소 syntax validation을 수행한다.
+- `scripts` 테스트는 각 Bash 파일을 `bash -n`으로 검사하고 ShellCheck, actionlint, CI 범위 선택 테스트를 실행한다.
 - test framework, coverage, matrix는 실제 failure mode가 생길 때 확장한다.
 - 테스트 수 자체를 목표로 하지 않는다.
 

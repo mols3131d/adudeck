@@ -1,0 +1,51 @@
+name: 오류 및 개선
+description: 잘못된 설명이나 실행 오류를 고치고 기존 자료를 개선합니다.
+projects: ["mols3131d/10"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        관련 이슈와 PR을 먼저 검색해 주세요. 이슈는 공개되므로 민감한 정보와 재배포가 제한된 자료는 제외하세요.
+  - type: dropdown
+    id: category
+    attributes:
+      label: 작업 유형
+      description: 주된 산출물을 선택하세요. 이슈를 분류할 때 같은 이름의 라벨을 붙입니다.
+      options:
+        - "type:bug"
+        - "type:improvement"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 대상과 현재 문제
+      description: 덱이나 파일의 위치, 현재 동작과 학습에 미치는 영향을 적습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 재현 또는 관찰 방법
+      description: 실행 순서, 입력, 환경 또는 잘못된 설명을 찾는 방법을 적습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 기대 결과와 완료 기준
+      description: 수정 후 무엇이 달라져야 하고 어떤 동작은 유지해야 하나요?
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: 검증 방법
+      description: 같은 조건에서 수정 결과와 회귀 여부를 어떻게 확인할지 적습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 관련 자료
+      description: 관련 이슈, PR, 참고 자료 링크와 이미 확인한 내용을 남겨 주세요.

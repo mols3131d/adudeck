@@ -29,5 +29,8 @@ Anything recorded in Git or GitHub may remain accessible after change or deletio
 
 ## Development
 
+- Follow [the work management workflow](docs/work-management.md) for GitHub Issues, pull requests and Projects.
+- Reuse existing issues and PRs for decisions, verification and handoffs. Keep unpublished work in private Project drafts.
+- Track work that makes learning possible. Do not track personal study schedules, progress or mastery.
 - Do not commit ordinary change work directly to `main`.
 - Keep repository guidance concise and colocated with its real responsibility.

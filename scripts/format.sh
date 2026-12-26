@@ -5,7 +5,8 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
 if command -v mise >/dev/null 2>&1; then
-  eval "$(mise env -s bash 2>/dev/null)" || true
+  mise_env="$(mise env -s bash)"
+  eval "$mise_env"
 fi
 
 usage() {
@@ -32,6 +33,9 @@ esac
 MARKDOWN_EXCLUDES="AGENTS.md,**/AGENTS.md,AGENTS.override.md,**/AGENTS.override.md,.github/copilot-instructions.md,.github/instructions/**,.github/skills/**,.agents/**,.codex/**"
 
 if [[ "$CHECK_MODE" == true ]]; then
+  echo "==> [format:check] Checking Bash formatting..."
+  shfmt -d scripts/*.sh
+
   echo "==> [format:check] Checking Markdown formatting..."
   rumdl fmt --check --exclude "$MARKDOWN_EXCLUDES" .
 
@@ -44,6 +48,9 @@ if [[ "$CHECK_MODE" == true ]]; then
 
   echo "==> All format checks passed."
 else
+  echo "==> [format] Formatting Bash..."
+  shfmt -w scripts/*.sh
+
   echo "==> [format] Formatting Markdown..."
   rumdl fmt --exclude "$MARKDOWN_EXCLUDES" .
 

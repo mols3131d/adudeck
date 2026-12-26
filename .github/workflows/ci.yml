@@ -54,7 +54,7 @@ jobs:
         run: mise run test:opentelemetry-acceptance
 
       - name: Verify tracked source unchanged
-        run: git diff --exit-code
+        run: git diff --exit-code HEAD --
 
   status:
     needs: prepare
