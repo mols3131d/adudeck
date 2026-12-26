@@ -6,6 +6,7 @@
 
 - [`VISON.md`](VISON.md) — workspace vision과 learning principles
 - [`decks.md`](decks.md) — deck storage, state, content 원칙
+- [`deck-authoring.md`](deck-authoring.md) — 덱 검색·생성·이동, 교본 제작과 실습 테스트 등록
 - [`work-management.md`](work-management.md) — 학습 자료 제작과 작업 환경 개선의 등록·검토·완료 기준
 - [`automation.md`](automation.md) — local automation, CI, cloud/API 비용 경계
 

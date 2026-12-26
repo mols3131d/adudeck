@@ -72,6 +72,9 @@ CI는 `ci/validated` 단일 상태 보고를 유지하면서 변경 영향 범�
 
 - Python/TypeScript 같은 code에는 작은 smoke/unit test부터 시작한다.
 - `scripts` 테스트는 각 Bash 파일을 `bash -n`으로 검사하고 ShellCheck, actionlint, CI 범위 선택 테스트를 실행한다.
+  [덱 검사와 관리 명령의 회귀 테스트](deck-authoring.md)도 포함한다.
+- `scripts/deck-tests.txt`에 등록된 덱은 어느 상태에서 변경해도 해당 테스트를 선택한다.
+  미등록 실행 코드 변경은 전체 검사로 확장한다. 기존 미등록 보관 자료와 수동 Airflow 실습은 예외다.
 - test framework, coverage, matrix는 실제 failure mode가 생길 때 확장한다.
 - 테스트 수 자체를 목표로 하지 않는다.
 

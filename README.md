@@ -44,6 +44,9 @@ VS Code에서는 `Terminal > Run Task...`에서 `adudeck: bootstrap`, `adudeck: 
 - 루트 `AGENTS.md`는 추적하는 repository 진입점이며, scoped Rules와 Skills의 canonical source는 `.rulesync/`다.
   생성된 native 파일은 직접 수정하거나 Git에 추가하지 않는다.
 
+덱을 찾을 때는 `mise run deck:list`, 덱 구조와 링크를 확인할 때는 `mise run deck:check`를 사용한다.
+생성·이동과 실습 테스트는 [덱 제작과 검증](docs/deck-authoring.md)을 참고한다.
+
 ## 작업 관리
 
 [이슈](https://github.com/mols3131d/adudeck/issues)와 [PR](https://github.com/mols3131d/adudeck/pulls)에서 기존 작업을
