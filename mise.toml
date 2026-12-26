@@ -20,16 +20,16 @@ UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }
 python.uv_venv_auto = "source"
 
 [tasks.setup]
-description = "Set up tools, Git hooks and local agent files"
 run = [
   "mise install",
   "git config --get commit.template >/dev/null || git config --local commit.template .gitmessage",
   "lefthook install",
-  "mise run rulesync",
+  "rulesync gitignore",
+  "rulesync install --frozen",
+  "rulesync generate",
 ]
 
 [tasks.update]
-description = "Update tools, Rulesync assets and Git hooks"
 run = [
   "mise upgrade --no-global",
   "rulesync gitignore",
@@ -38,24 +38,16 @@ run = [
   "lefthook install",
 ]
 
-[tasks.rulesync]
-description = "Generate local agent projections from .rulesync"
-run = [
-  "rulesync gitignore",
-  "rulesync install --frozen",
-  "rulesync generate",
-]
-
 [tasks.format]
-description = "Format Markdown, JSON/JSONC and TOML files"
 run = [
   "biome check --write .",
+  "ruff format .",
+  "shfmt -w decks",
   "tombi format .",
   "tombi lint --error-on-warnings .",
 ]
 
 [tasks.check]
-description = "Check formatting, hooks and Rulesync"
 run = [
   "biome check .",
   "tombi format --check .",
