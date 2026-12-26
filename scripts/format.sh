@@ -30,16 +30,11 @@ case "$#" in
     ;;
 esac
 
-MARKDOWN_EXCLUDES="AGENTS.md,**/AGENTS.md,AGENTS.override.md,**/AGENTS.override.md,.github/copilot-instructions.md,.github/instructions/**,.github/skills/**,.agents/**,.codex/**"
-
 if [[ "$CHECK_MODE" == true ]]; then
   echo "==> [format:check] Checking Bash formatting..."
   shfmt -d scripts/*.sh
 
-  echo "==> [format:check] Checking Markdown formatting..."
-  rumdl fmt --check --exclude "$MARKDOWN_EXCLUDES" .
-
-  echo "==> [format:check] Checking JSON / JSONC formatting and lint..."
+  echo "==> [format:check] Checking Markdown, JSON and JSONC formatting and lint..."
   biome check .
 
   echo "==> [format:check] Checking TOML formatting and lint..."
@@ -51,10 +46,7 @@ else
   echo "==> [format] Formatting Bash..."
   shfmt -w scripts/*.sh
 
-  echo "==> [format] Formatting Markdown..."
-  rumdl fmt --exclude "$MARKDOWN_EXCLUDES" .
-
-  echo "==> [format] Formatting and checking JSON / JSONC..."
+  echo "==> [format] Formatting and checking Markdown, JSON and JSONC..."
   biome format --write .
   biome check .
 

@@ -47,7 +47,6 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.rumdl_cache/
 .tox/
 .nox/
 .coverage

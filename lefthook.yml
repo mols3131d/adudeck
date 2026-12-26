@@ -13,8 +13,10 @@ pre-commit:
               - ".github/instructions/**"
               - ".github/skills/**"
               - "AGENTS.md"
-              - "decks/**/AGENTS.md"
-            run: rumdl fmt {staged_files}
+              - "**/AGENTS.md"
+              - "AGENTS.override.md"
+              - "**/AGENTS.override.md"
+            run: mise exec -- biome format --write {staged_files}
             stage_fixed: true
 
           - name: shell

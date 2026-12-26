@@ -1,12 +1,33 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.5/schema.json",
   "files": {
-    "includes": ["**/*.json", "**/*.jsonc"],
+    "includes": [
+      "**/*.json",
+      "**/*.jsonc",
+      "**/*.md",
+      "!**/AGENTS.md",
+      "!**/AGENTS.override.md",
+      "!.github/copilot-instructions.md",
+      "!.github/instructions/**/*.md",
+      "!.github/skills/**/*.md",
+      "!.agents/**/*.md",
+      "!.codex/**/*.md"
+    ],
     "ignoreUnknown": true
   },
   "formatter": {
     "enabled": true,
     "useEditorconfig": true
+  },
+  "markdown": {
+    "parser": { "frontmatter": true, "gfm": true },
+    "formatter": {
+      "enabled": true,
+      "lineWidth": 120,
+      "proseWrap": "preserve",
+      "formatEmbeds": false
+    },
+    "linter": { "enabled": true },
+    "analyzeEmbeds": false
   },
   "vcs": {
     "enabled": true,
