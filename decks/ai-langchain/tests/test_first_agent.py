@@ -1,9 +1,12 @@
 """Behavior checks for the visible message and tool execution boundaries."""
 
+import sys
 import unittest
+from pathlib import Path
 
 from langchain.messages import AIMessage, HumanMessage, ToolMessage
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "playground" / "01-agent-loop"))
 from first_agent import build_agent, run_agent, scripted_model
 
 

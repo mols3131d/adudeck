@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textbook" / "02-trace-design"))
 from trace_design import record_trace_design
 
 

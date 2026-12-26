@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textbook" / "01-first-trace"))
 from first_trace import record_support_turn
 
 

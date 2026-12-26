@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textbook" / "07-prompt-management"))
 from prompt_versioning import (
     LAB_PROMPT,
     PROMPT_NAME,

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 
 from langchain.messages import AIMessage, HumanMessage, ToolCall, ToolMessage
 from langchain_core.messages import BaseMessage
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "playground" / "05-live-provider"))
 from live_agent import inspect_execution, require_live_permission
 
 

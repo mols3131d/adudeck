@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from types import SimpleNamespace
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textbook" / "03-openai-integration"))
 from openai_integration import record_support_turn
 
 

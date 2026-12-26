@@ -1,9 +1,12 @@
 """Verify streamed agent steps and explicit error-preserving middleware behavior."""
 
+import sys
 import unittest
+from pathlib import Path
 
 from langchain.messages import AIMessage, HumanMessage, ToolMessage
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "playground" / "04-observation-verification"))
 from trace_and_recovery import build_agent, recover_failure, stream_success
 
 

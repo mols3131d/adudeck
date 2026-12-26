@@ -1,11 +1,14 @@
 """Check the schema, retry feedback, and no-retry failure boundary."""
 
+import sys
 import unittest
+from pathlib import Path
 
 from langchain.agents.structured_output import StructuredOutputValidationError
 from langchain.messages import AIMessage, ToolMessage
 from pydantic import ValidationError
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "playground" / "03-structured-output"))
 from structured_response import Rating, run_scenario
 
 

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textbook" / "05-datasets"))
 from dataset_case import build_refund_regression_case, upload_case
 
 

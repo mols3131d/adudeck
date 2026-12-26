@@ -1,9 +1,12 @@
 """Test state persistence, thread separation, and middleware observation order."""
 
+import sys
 import unittest
+from pathlib import Path
 
 from langchain.messages import AIMessage, HumanMessage
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "playground" / "02-state-context"))
 from state_context import run_lab
 
 

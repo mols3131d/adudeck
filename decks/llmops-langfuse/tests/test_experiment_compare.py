@@ -5,11 +5,12 @@ import unittest
 from pathlib import Path
 
 # This executable chapter test checks the producer contract of Unit 5 directly.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "05-datasets"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textbook" / "05-datasets"))
 from dataset_case import build_refund_regression_case  # noqa: E402
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textbook" / "06-experiments"))
 from experiment_compare import (
     evaluate_variant,
     hosted_support_application,
