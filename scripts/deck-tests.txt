@@ -1,0 +1,5 @@
+data_engineering-duckdb duckdb-deck playground/test_scan.py
+ai-langchain langchain-deck run_langchain_deck
+ai-openai_sdk openai-sdk-deck run_openai_sdk_deck
+llmops-langfuse langfuse-deck run_langfuse_deck
+systems-opentelemetry opentelemetry-deck run_opentelemetry_deck

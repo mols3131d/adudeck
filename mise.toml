@@ -82,3 +82,23 @@ run = """
 mise run rulesync:generate
 mise run check
 """
+
+[tasks."deck:list"]
+description = "Find decks by name across all states"
+run = "uv run --locked python scripts/decks.py list"
+
+[tasks."deck:new"]
+description = "Create a minimal deck with a README"
+run = "uv run --locked python scripts/decks.py new"
+
+[tasks."deck:move"]
+description = "Move a deck and verify references"
+run = "uv run --locked python scripts/decks.py move"
+
+[tasks."deck:check"]
+description = "Validate deck entries, local links and Python locks"
+run = "uv run --locked python scripts/decks.py check"
+
+[tasks."deck:test"]
+description = "Validate and run registered deck tests"
+run = "uv run --locked python scripts/decks.py test"
