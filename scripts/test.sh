@@ -36,16 +36,16 @@ resolve_ci_scope_from_stream() {
       tools/dataset_generator/*)
         add_dataset=true
         ;;
-      decks/ai-langchain/*)
+      decks/ai-langchain/* | decks/_backlog/ai-langchain/*)
         add_langchain=true
         ;;
-      decks/ai-openai_sdk/*)
+      decks/ai-openai_sdk/* | decks/_backlog/ai-openai_sdk/*)
         add_openai=true
         ;;
-      decks/llmops-langfuse/*)
+      decks/llmops-langfuse/* | decks/_backlog/llmops-langfuse/*)
         add_langfuse=true
         ;;
-      decks/systems-opentelemetry/*)
+      decks/systems-opentelemetry/* | decks/_backlog/systems-opentelemetry/*)
         add_otel=true
         otel_acceptance=true
         ;;
@@ -164,9 +164,20 @@ run_dataset_generator() {
   echo "==> [test:dataset-generator] Dataset generator tests passed."
 }
 
+deck_project_dir() {
+  local dir="decks/$1"
+  [[ -f "$dir/pyproject.toml" ]] || dir="decks/_backlog/$1"
+  if [[ ! -f "$dir/pyproject.toml" || ! -f "$dir/uv.lock" ]]; then
+    echo "Missing locked deck project: $dir" >&2
+    return 1
+  fi
+  printf '%s\n' "$dir"
+}
+
 run_openai_sdk_deck() {
   echo "==> [test:openai-sdk-deck] Checking locked deck environment and local retry lab..."
-  local project_dir="decks/ai-openai_sdk"
+  local project_dir
+  project_dir="$(deck_project_dir ai-openai_sdk)"
   local retry_output
 
   env -u VIRTUAL_ENV uv run --project "$project_dir" --locked python -m compileall -q \
@@ -201,7 +212,8 @@ PY
 
 run_langchain_deck() {
   echo "==> [test:langchain-deck] Validating locked deck environment and offline LangChain labs..."
-  local project_dir="decks/ai-langchain"
+  local project_dir
+  project_dir="$(deck_project_dir ai-langchain)"
   local lab_dir="${project_dir}/playground/01-agent-loop"
   local state_lab_dir="${project_dir}/playground/02-state-context"
   local structured_lab_dir="${project_dir}/playground/03-structured-output"
@@ -261,7 +273,8 @@ run_langchain_deck() {
 
 run_langfuse_deck() {
   echo "==> [test:langfuse-deck] Checking locked deck environment and textbook contracts..."
-  local project_dir="decks/llmops-langfuse"
+  local project_dir
+  project_dir="$(deck_project_dir llmops-langfuse)"
 
   env -u VIRTUAL_ENV uv run --project "$project_dir" --locked \
     python -m compileall -q "$project_dir/textbook"
@@ -339,17 +352,21 @@ PY
 }
 
 run_opentelemetry_deck() {
+  local project_dir
+  project_dir="$(deck_project_dir systems-opentelemetry)"
   echo "==> [test:opentelemetry-deck] Validating locked core textbook evidence..."
-  env -u VIRTUAL_ENV uv run --project decks/systems-opentelemetry --locked \
-    python -m unittest discover -s decks/systems-opentelemetry/tests -p 'test_first_trace.py' -v
-  env -u VIRTUAL_ENV uv run --project decks/systems-opentelemetry --locked \
-    python -m unittest discover -s decks/systems-opentelemetry/tests -p 'test_textbook_examples.py' -v
+  env -u VIRTUAL_ENV uv run --project "$project_dir" --locked \
+    python -m unittest discover -s "$project_dir/tests" -p 'test_first_trace.py' -v
+  env -u VIRTUAL_ENV uv run --project "$project_dir" --locked \
+    python -m unittest discover -s "$project_dir/tests" -p 'test_textbook_examples.py' -v
 }
 
 run_opentelemetry_acceptance() {
+  local project_dir
+  project_dir="$(deck_project_dir systems-opentelemetry)"
   echo "==> [test:opentelemetry-acceptance] Running Flask zero-code and OTLP/Collector end-to-end acceptance..."
-  env -u VIRTUAL_ENV uv run --project decks/systems-opentelemetry --locked \
-    python decks/systems-opentelemetry/tests/test_external_runtime.py
+  env -u VIRTUAL_ENV uv run --project "$project_dir" --locked \
+    python "$project_dir/tests/test_external_runtime.py"
   echo "==> [test:opentelemetry-acceptance] External runtime acceptance passed."
 }
 
@@ -376,7 +393,7 @@ run_scripts() {
   grep -Fxq "test_targets=smoke scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
-  scope_out="$(printf 'docs/automation.md\n.rulesync/rules/overview.md\nrulesync.lock\ndecks/computer-science/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
+  scope_out="$(printf 'docs/automation.md\n.rulesync/rules/overview.md\nrulesync.lock\ndecks/_backlog/computer-science/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=smoke scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
@@ -388,11 +405,11 @@ run_scripts() {
   grep -Fxq "test_targets=smoke langchain-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
-  scope_out="$(printf 'decks/llmops-langfuse/README.md\ntools/dataset_generator/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
+  scope_out="$(printf 'decks/_backlog/llmops-langfuse/README.md\ntools/dataset_generator/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=smoke dataset-generator langfuse-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
-  scope_out="$(printf 'decks/systems-opentelemetry/tests/test_first_trace.py\n' | bash scripts/test.sh --ci-scope --stdin)"
+  scope_out="$(printf 'decks/_backlog/systems-opentelemetry/tests/test_first_trace.py\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=smoke opentelemetry-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=true" <<<"$scope_out"
 
