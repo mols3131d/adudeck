@@ -1,18 +1,61 @@
-# Local
-.DS_Store
-Thumbs.db
-*.log
+# Local settings
 .env
 .env.*
 !.env.example
-mise.local.toml
 lefthook-local.yml
-.venv/
-tools/dataset_generator/data/
+
+# Match files and entire directories at any depth, including .local and mise.local.toml.
+*.local
+*.local.*
+*.tmp
+*.tmp.*
+*.temp
+*.temp.*
+*.cache
+*.cache.*
+
+# Logs, backups and editor files
+.logs/
+*.log
+*.log.*
+*.bak
+*.bak.*
+*.backup
+*.backup.*
+*.old
+*.orig
+*.rej
+*~
+*.swp
+*.swo
+*.swn
+.~lock.*#
+~$*
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
 
 # Python
+.venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.rumdl_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Generated datasets
+tools/dataset_generator/data/
 
 # Rulesync-generated agent assets are excluded locally by `rulesync gitignore`
 # in Git's info/exclude, not here (Antigravity does not load ignored assets).
