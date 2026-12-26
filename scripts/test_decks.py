@@ -1,5 +1,6 @@
 """Exercise the deck commands and regression boundaries without touching real decks."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -7,6 +8,7 @@ import unittest
 from contextlib import chdir
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import decks
 
@@ -161,7 +163,14 @@ class DeckCommands(unittest.TestCase):
         )
         self.assertIn("test_targets=smoke demo-deck scripts\n", scope.stdout)
         self.assertIn("otel_acceptance=false", scope.stdout)
-        self.assertIn("fixture ran", self.cli("test", "data-demo"))
+        # A fixture has no mise.toml. Reloading mise here can drop the caller's uv.
+        mise = Path("scripts/mise")
+        mise.write_text("#!/bin/sh\necho 'unexpected mise reload' >&2\nexit 1\n")
+        mise.chmod(0o755)
+        with patch.dict(
+            os.environ, PATH=f"{mise.parent.resolve()}{os.pathsep}{os.environ['PATH']}"
+        ):
+            self.assertIn("fixture ran", self.cli("test", "data-demo"))
         run.write_text("raise SystemExit('intentional failure')\n")
         self.assertIn("intentional failure", self.cli("test", fail=True))
         with (root / "pyproject.toml").open("a") as output:

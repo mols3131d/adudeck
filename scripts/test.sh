@@ -144,7 +144,7 @@ if [[ "${1:-}" == "--ci-scope" ]]; then
   exit 0
 fi
 
-if command -v mise >/dev/null 2>&1; then
+if [[ -f mise.toml ]] && command -v mise >/dev/null 2>&1; then
   mise_env="$(mise env -s bash)"
   eval "$mise_env"
 fi
