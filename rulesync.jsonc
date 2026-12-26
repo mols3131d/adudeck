@@ -3,7 +3,6 @@
   "targets": {
     "codexcli": ["skills"],
     "copilot": ["rules", "skills"],
-    "copilotcli": ["rules", "skills"],
     "antigravity-ide": ["rules", "skills"],
     "antigravity-cli": ["rules", "skills"]
   },
