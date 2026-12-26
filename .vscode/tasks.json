@@ -18,7 +18,11 @@
     {
       "label": "adudeck: check",
       "type": "shell",
-      "command": "mise run ci:fast",
+      "command": "mise run check",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
       "options": {
         "cwd": "${workspaceFolder}"
       },

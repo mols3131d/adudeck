@@ -22,18 +22,18 @@ uv.lock               # reproducible Python lock
 
 ## Start
 
+Git, Bash, mise가 있는 환경에서 저장소 루트로 이동해 실행한다.
+
 ```bash
-mise install
 mise run setup
+mise run check
 ```
 
-VS Code에서는 `Terminal > Run Task... > adudeck: bootstrap`으로 같은 초기 설정을 실행할 수 있다. 이후 formatting은
-`adudeck: format`, 읽기 전용 source 검증은 `adudeck: check`를 사용한다. `check`는 local projection을 재생성하지만
-tracked source를 수정하지 않는다.
+`setup`은 도구를 설치하고 프로젝트별 Python 가상환경, Git 훅, 로컬 에이전트 파일을 준비한다.
+`check`는 기존 에이전트 파일을 다시 만들지 않고 소스와 테스트를 검증한다.
+브랜치를 바꾼 뒤 에이전트 파일이 오래됐다는 메시지가 나오면 `mise run rulesync:generate`로 갱신한다.
 
-`mise`가 repository toolchain을 관리하고, `uv`가 Python dependency와 `.venv`를 관리한다. Agent asset을 변경했을 때는
-`mise run rulesync:generate`로 로컬 projection을 갱신한다. 이 task는 먼저 `rulesync gitignore`로
-Git의 `info/exclude`를 구성한다. 생성된 Agent Assets는 Git에 추적하지 않는다.
+VS Code에서는 `Terminal > Run Task...`에서 `adudeck: bootstrap`, `adudeck: check`, `adudeck: format`을 실행할 수 있다.
 
 ## Working Model
 
@@ -44,15 +44,22 @@ Git의 `info/exclude`를 구성한다. 생성된 Agent Assets는 Git에 추적�
 - 루트 `AGENTS.md`는 추적하는 repository 진입점이며, scoped Rules와 Skills의 canonical source는 `.rulesync/`다.
   생성된 native 파일은 직접 수정하거나 Git에 추가하지 않는다.
 
+## 작업 관리
+
+[이슈](https://github.com/mols3131d/adudeck/issues)와 [PR](https://github.com/mols3131d/adudeck/pulls)에서 기존 작업을
+먼저 찾는다. 새 작업은 [이슈 양식](https://github.com/mols3131d/adudeck/issues/new/choose)으로 등록하고, 공개 전인
+작업은 [비공개 작업 보드](https://github.com/users/mols3131d/projects/10)에 초안으로 남긴다.
+
+[착수 가능](https://github.com/users/mols3131d/projects/10/views/2)에서 다음 작업을 고른다. 학습 자료는 `main`에서
+해당 범위를 바로 공부할 수 있을 때 완료한다. 작업 분류와 검증 기준은 [작업 관리 절차](docs/work-management.md)를 따른다.
+
 ## Automation
 
-```bash
-mise run format
-mise run ci:fast
-```
+- 빠르게 설정과 스크립트 검사하기 — `mise run check smoke scripts`
+- 특정 덱만 테스트하기 — `mise run test langchain-deck`
+- 포맷 수정하기 — `mise run format`
 
-formatting 수정은 `mise run format`으로 명시적으로 수행하며, CI는 tracked source를 변경하지 않고 검증한다. 자세한 경계는
-[`docs/automation.md`](docs/automation.md)를 따른다.
+설정 복구, 버전 업데이트, CI의 테스트 선택 기준은 [자동화 문서](docs/automation.md)를 참고한다.
 
 ## Docs
 

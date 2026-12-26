@@ -17,6 +17,11 @@ pre-commit:
             run: rumdl fmt {staged_files}
             stage_fixed: true
 
+          - name: shell
+            glob: "scripts/*.sh"
+            run: shfmt -w {staged_files} && shellcheck {staged_files}
+            stage_fixed: true
+
           - name: json
             glob: "**/*.{json,jsonc}"
             run: biome format --write {staged_files}

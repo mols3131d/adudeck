@@ -11,28 +11,16 @@ fi
 
 echo "==> [setup] Installing repository toolchain with mise..."
 mise install
-eval "$(mise env -s bash 2>/dev/null)" || true
 
-echo "==> [setup] Syncing root Python environment with uv..."
-uv sync --locked
-
-for proj in tools/*/pyproject.toml decks/[!_]*/pyproject.toml; do
-  if [[ -f "$proj" ]]; then
-    proj_dir="$(dirname "$proj")"
-    if [[ -f "$proj_dir/uv.lock" ]]; then
-      echo "==> [setup] Syncing $proj_dir environment with uv..."
-      env -u VIRTUAL_ENV uv sync --project "$proj_dir" --locked
-    fi
-  fi
-done
+mise exec -- bash scripts/sync-python.sh setup
 
 echo "==> [setup] Configuring git commit template..."
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+if ! git config --get commit.template >/dev/null; then
   git config --local commit.template .gitmessage
 fi
 
 echo "==> [setup] Installing git hooks with lefthook..."
-lefthook install
+mise exec -- lefthook install
 
 echo "==> [setup] Restoring Rulesync dependencies and generating excluded local agent assets..."
 mise run rulesync:generate
