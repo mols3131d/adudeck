@@ -4,8 +4,29 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
+# Ordered registrations drive CI selection, explicit targets and the full run.
+deck_names=()
+deck_targets=()
+deck_runners=()
+while read -r name target runner extra || [[ -n "$name" ]]; do
+  if [[ ! "$name" =~ ^[a-z0-9_-]+$ || ! "$target" =~ ^[a-z0-9-]+-deck$ || -n "$extra" ||
+    ("$runner" != "run_${target//-/_}" && ! "$runner" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_/-]*\.py$) ]]; then
+    echo "Invalid deck registration: $name $target $runner" >&2
+    exit 1
+  fi
+  for index in "${!deck_names[@]}"; do
+    if [[ "$name" == "${deck_names[index]}" || "$target" == "${deck_targets[index]}" ]]; then
+      echo "Duplicate deck registration: $name $target" >&2
+      exit 1
+    fi
+  done
+  deck_names+=("$name")
+  deck_targets+=("$target")
+  deck_runners+=("$runner")
+done <scripts/deck-tests.txt
+
 usage() {
-  echo "Usage: scripts/test.sh [all|smoke|dataset-generator|openai-sdk-deck|langchain-deck|langfuse-deck|opentelemetry-deck|opentelemetry-acceptance|scripts ...]" >&2
+  echo "Usage: scripts/test.sh [all smoke dataset-generator ${deck_targets[*]} opentelemetry-acceptance scripts ...]" >&2
   echo "       scripts/test.sh --ci-scope [<base-ref>|--stdin]" >&2
 }
 
@@ -14,10 +35,8 @@ resolve_ci_scope_from_stream() {
   local broaden=false
   local otel_acceptance=false
   local add_dataset=false
-  local add_langchain=false
-  local add_openai=false
-  local add_langfuse=false
-  local add_otel=false
+  local selected=()
+  local index relative
   local reason=""
   local file_count=0
   local file
@@ -36,38 +55,36 @@ resolve_ci_scope_from_stream() {
       tools/dataset_generator/*)
         add_dataset=true
         ;;
-      decks/ai-langchain/*)
-        add_langchain=true
-        ;;
-      decks/ai-openai_sdk/*)
-        add_openai=true
-        ;;
-      decks/llmops-langfuse/*)
-        add_langfuse=true
-        ;;
-      decks/systems-opentelemetry/*)
-        add_otel=true
-        otel_acceptance=true
-        ;;
       README.md | AGENTS.md | .editorconfig | .gitattributes | .gitignore | .gitmessage | biome.json | lefthook.yml)
         ;;
       rulesync.jsonc | rulesync.lock | docs/* | .vscode/* | .rulesync/* | .agents/* | .codex/* | .gemini/* | .opencode/*)
         ;;
       .github/copilot-instructions.md | .github/pull_request_template.md | .github/ISSUE_TEMPLATE/* | .github/instructions/* | .github/skills/*)
         ;;
-      decks/README.md | decks/AGENTS.md | decks/_archive/* | decks/_backlog/* | decks/computer-science/* | decks/data_engineering-apache_airflow/*)
+      decks/README.md | decks/AGENTS.md | decks/_archive/README.md | decks/_backlog/README.md)
         ;;
       decks/*/*)
-        deck_dir="${file#decks/}"
-        deck_dir="decks/${deck_dir%%/*}"
-        if [[ ! -f "${deck_dir}/pyproject.toml" && ! -d "${deck_dir}/tests" && "$file" == *.md ]]; then
-          :
-        else
-          broaden=true
-          otel_acceptance=true
-          reason="unclassified deck path (${file})"
-          break
+        relative="${file#decks/}"
+        relative="${relative#_backlog/}"
+        relative="${relative#_archive/}"
+        deck_dir="${relative%%/*}"
+        for index in "${!deck_names[@]}"; do
+          if [[ "$deck_dir" == "${deck_names[index]}" ]]; then
+            selected[index]=true
+            if [[ "${deck_targets[index]}" == opentelemetry-deck ]]; then
+              otel_acceptance=true
+            fi
+            continue 2
+          fi
+        done
+        # Historical archives and the manual Airflow lab have no automated runtime.
+        [[ "$file" == decks/_archive/* || "$deck_dir" == data_engineering-apache_airflow ]] && continue
+        if [[ "$file" == *.md && ! -f "decks/$deck_dir/pyproject.toml" && ! -d "decks/$deck_dir/tests" ]]; then
+          continue
         fi
+        broaden=true
+        reason="no registered test for deck path (${file})"
+        break
         ;;
       *)
         broaden=true
@@ -85,10 +102,9 @@ resolve_ci_scope_from_stream() {
 
   local targets=(smoke)
   [[ "$add_dataset" == true ]] && targets+=(dataset-generator)
-  [[ "$add_langchain" == true ]] && targets+=(langchain-deck)
-  [[ "$add_openai" == true ]] && targets+=(openai-sdk-deck)
-  [[ "$add_langfuse" == true ]] && targets+=(langfuse-deck)
-  [[ "$add_otel" == true ]] && targets+=(opentelemetry-deck)
+  for index in "${!selected[@]}"; do
+    targets+=("${deck_targets[index]}")
+  done
   targets+=(scripts)
 
   if [[ "$file_count" -eq 0 ]]; then
@@ -128,7 +144,7 @@ if [[ "${1:-}" == "--ci-scope" ]]; then
   exit 0
 fi
 
-if command -v mise >/dev/null 2>&1; then
+if [[ -f mise.toml ]] && command -v mise >/dev/null 2>&1; then
   mise_env="$(mise env -s bash)"
   eval "$mise_env"
 fi
@@ -164,9 +180,38 @@ run_dataset_generator() {
   echo "==> [test:dataset-generator] Dataset generator tests passed."
 }
 
+deck_project_dir() {
+  local base dir=""
+  for base in decks decks/_backlog decks/_archive; do
+    if [[ -d "$base/$1" ]]; then
+      if [[ -n "$dir" || -L "$base/$1" ]]; then
+        echo "Ambiguous deck: $1. Run mise run deck:check." >&2
+        return 1
+      fi
+      dir="$base/$1"
+    fi
+  done
+  if [[ -z "$dir" || ! -f "$dir/pyproject.toml" || ! -f "$dir/uv.lock" ]]; then
+    echo "Missing locked deck project: $1" >&2
+    return 1
+  fi
+  printf '%s\n' "$dir"
+}
+
+run_registered_deck() {
+  local index="$1" runner="${deck_runners[$1]}" project_dir
+  project_dir="$(deck_project_dir "${deck_names[index]}")"
+  if [[ "$runner" != *.py ]]; then
+    "$runner" "$project_dir"
+  else
+    echo "==> [test:${deck_targets[index]}] $runner"
+    env -u VIRTUAL_ENV uv run --project "$project_dir" --locked python "$project_dir/$runner" -v
+  fi
+}
+
 run_openai_sdk_deck() {
   echo "==> [test:openai-sdk-deck] Checking locked deck environment and local retry lab..."
-  local project_dir="decks/ai-openai_sdk"
+  local project_dir="$1"
   local retry_output
 
   env -u VIRTUAL_ENV uv run --project "$project_dir" --locked python -m compileall -q \
@@ -201,7 +246,7 @@ PY
 
 run_langchain_deck() {
   echo "==> [test:langchain-deck] Validating locked deck environment and offline LangChain labs..."
-  local project_dir="decks/ai-langchain"
+  local project_dir="$1"
   local lab_dir="${project_dir}/playground/01-agent-loop"
   local state_lab_dir="${project_dir}/playground/02-state-context"
   local structured_lab_dir="${project_dir}/playground/03-structured-output"
@@ -261,7 +306,7 @@ run_langchain_deck() {
 
 run_langfuse_deck() {
   echo "==> [test:langfuse-deck] Checking locked deck environment and textbook contracts..."
-  local project_dir="decks/llmops-langfuse"
+  local project_dir="$1"
 
   env -u VIRTUAL_ENV uv run --project "$project_dir" --locked \
     python -m compileall -q "$project_dir/textbook"
@@ -339,28 +384,39 @@ PY
 }
 
 run_opentelemetry_deck() {
+  local project_dir="$1"
   echo "==> [test:opentelemetry-deck] Validating locked core textbook evidence..."
-  env -u VIRTUAL_ENV uv run --project decks/systems-opentelemetry --locked \
-    python -m unittest discover -s decks/systems-opentelemetry/tests -p 'test_first_trace.py' -v
-  env -u VIRTUAL_ENV uv run --project decks/systems-opentelemetry --locked \
-    python -m unittest discover -s decks/systems-opentelemetry/tests -p 'test_textbook_examples.py' -v
+  env -u VIRTUAL_ENV uv run --project "$project_dir" --locked \
+    python -m unittest discover -s "$project_dir/tests" -p 'test_first_trace.py' -v
+  env -u VIRTUAL_ENV uv run --project "$project_dir" --locked \
+    python -m unittest discover -s "$project_dir/tests" -p 'test_textbook_examples.py' -v
 }
 
 run_opentelemetry_acceptance() {
+  local project_dir
+  project_dir="$(deck_project_dir systems-opentelemetry)"
   echo "==> [test:opentelemetry-acceptance] Running Flask zero-code and OTLP/Collector end-to-end acceptance..."
-  env -u VIRTUAL_ENV uv run --project decks/systems-opentelemetry --locked \
-    python decks/systems-opentelemetry/tests/test_external_runtime.py
+  env -u VIRTUAL_ENV uv run --project "$project_dir" --locked \
+    python "$project_dir/tests/test_external_runtime.py"
   echo "==> [test:opentelemetry-acceptance] External runtime acceptance passed."
 }
 
 run_scripts() {
   echo "==> [test:scripts] Checking Bash scripts, GitHub Actions and CI scope routing..."
   local script
+  for script in "${deck_runners[@]}"; do
+    if [[ "$script" != *.py ]] && ! declare -F "$script" >/dev/null; then
+      echo "Missing registered deck runner: $script" >&2
+      return 1
+    fi
+  done
   for script in scripts/*.sh; do
     bash -n "$script"
   done
   shellcheck scripts/*.sh
   actionlint
+  uv run --locked python scripts/decks.py check
+  uv run --locked python -m unittest discover -s scripts -p 'test_*.py' -v
   # Rulesync projections must never be tracked after the migration.
   local tracked_projections
   tracked_projections="$(git ls-files -- \
@@ -376,7 +432,7 @@ run_scripts() {
   grep -Fxq "test_targets=smoke scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
-  scope_out="$(printf 'docs/automation.md\n.rulesync/rules/overview.md\nrulesync.lock\ndecks/computer-science/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
+  scope_out="$(printf 'docs/automation.md\n.rulesync/rules/overview.md\nrulesync.lock\ndecks/_backlog/computer-science/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=smoke scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
@@ -384,15 +440,19 @@ run_scripts() {
   grep -Fxq "test_targets=smoke scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
+  scope_out="$(printf 'decks/data_engineering-duckdb/playground/scan.py\ndecks/_backlog/data_engineering-duckdb/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
+  grep -Fxq "test_targets=smoke duckdb-deck scripts" <<<"$scope_out"
+  grep -Fxq "otel_acceptance=false" <<<"$scope_out"
+
   scope_out="$(printf 'decks/ai-langchain/playground/01-agent-loop/first_agent.py\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=smoke langchain-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
-  scope_out="$(printf 'decks/llmops-langfuse/README.md\ntools/dataset_generator/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
+  scope_out="$(printf 'decks/_backlog/llmops-langfuse/README.md\ntools/dataset_generator/README.md\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=smoke dataset-generator langfuse-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=false" <<<"$scope_out"
 
-  scope_out="$(printf 'decks/systems-opentelemetry/tests/test_first_trace.py\n' | bash scripts/test.sh --ci-scope --stdin)"
+  scope_out="$(printf 'decks/_backlog/systems-opentelemetry/tests/test_first_trace.py\n' | bash scripts/test.sh --ci-scope --stdin)"
   grep -Fxq "test_targets=smoke opentelemetry-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=true" <<<"$scope_out"
 
@@ -424,79 +484,49 @@ run_scripts() {
   grep -Fxq "otel_acceptance=true" <<<"$scope_out"
 
   scope_out="$(
-    git -c core.quotePath=false ls-files |
+    git -c core.quotePath=false ls-files --cached --others --exclude-standard |
       grep -Ev '^(mise\.toml|pyproject\.toml|uv\.lock|scripts/|\.github/workflows/)' |
       bash scripts/test.sh --ci-scope --stdin
   )"
-  grep -Fxq "test_targets=smoke dataset-generator langchain-deck openai-sdk-deck langfuse-deck opentelemetry-deck scripts" <<<"$scope_out"
   grep -Fxq "otel_acceptance=true" <<<"$scope_out"
-  grep -Fq "scope_reason=routed from " <<<"$scope_out"
+  if grep -Fq "scope_reason=no registered test for deck path" <<<"$scope_out"; then
+    grep -Fxq "test_targets=all" <<<"$scope_out"
+    echo "Warning: $scope_out" >&2
+  else
+    grep -Fxq "test_targets=smoke dataset-generator ${deck_targets[*]} scripts" <<<"$scope_out"
+    grep -Fq "scope_reason=routed from " <<<"$scope_out"
+  fi
 
   echo "==> [test:scripts] Shell script syntax and CI scope routing passed."
 }
 
-run_smoke_flag=false
-run_dataset_flag=false
-run_langchain_flag=false
-run_openai_flag=false
-run_langfuse_flag=false
-run_otel_flag=false
-run_otel_acceptance_flag=false
-run_scripts_flag=false
-run_all_flag=false
+requested() {
+  local value
+  for value in "${REQUESTED_TARGETS[@]}"; do
+    [[ "$value" == "$1" ]] && return 0
+  done
+  return 1
+}
 
 for target in "${REQUESTED_TARGETS[@]}"; do
   case "$target" in
-    smoke)
-      run_smoke_flag=true
-      ;;
-    dataset-generator)
-      run_dataset_flag=true
-      ;;
-    langchain-deck)
-      run_langchain_flag=true
-      ;;
-    openai-sdk-deck)
-      run_openai_flag=true
-      ;;
-    langfuse-deck)
-      run_langfuse_flag=true
-      ;;
-    opentelemetry-deck)
-      run_otel_flag=true
-      ;;
-    opentelemetry-acceptance)
-      run_otel_acceptance_flag=true
-      ;;
-    scripts)
-      run_scripts_flag=true
-      ;;
-    all)
-      run_all_flag=true
-      run_smoke_flag=true
-      run_dataset_flag=true
-      run_langchain_flag=true
-      run_openai_flag=true
-      run_langfuse_flag=true
-      run_otel_flag=true
-      run_scripts_flag=true
-      ;;
-    *)
-      echo "Error: Unknown test target '$target'. Allowed: all, smoke, dataset-generator, langchain-deck, openai-sdk-deck, langfuse-deck, opentelemetry-deck, opentelemetry-acceptance, scripts" >&2
-      exit 1
-      ;;
+    smoke | dataset-generator | scripts | all | opentelemetry-acceptance) continue ;;
   esac
+  for registered in "${deck_targets[@]}"; do
+    [[ "$registered" == "$target" ]] && continue 2
+  done
+  echo "Error: Unknown test target '$target'." >&2
+  usage
+  exit 1
 done
 
-[[ "$run_smoke_flag" == true ]] && run_smoke
-[[ "$run_dataset_flag" == true ]] && run_dataset_generator
-[[ "$run_langchain_flag" == true ]] && run_langchain_deck
-[[ "$run_openai_flag" == true ]] && run_openai_sdk_deck
-[[ "$run_langfuse_flag" == true ]] && run_langfuse_deck
-[[ "$run_otel_flag" == true ]] && run_opentelemetry_deck
-[[ "$run_otel_acceptance_flag" == true ]] && run_opentelemetry_acceptance
-[[ "$run_scripts_flag" == true ]] && run_scripts
-
-if [[ "$run_all_flag" == true ]]; then
-  echo "==> All test suites passed."
-fi
+if requested all || requested smoke; then run_smoke; fi
+if requested all || requested dataset-generator; then run_dataset_generator; fi
+for index in "${!deck_targets[@]}"; do
+  if requested all || requested "${deck_targets[index]}"; then
+    run_registered_deck "$index"
+  fi
+done
+if requested opentelemetry-acceptance; then run_opentelemetry_acceptance; fi
+if requested all || requested scripts; then run_scripts; fi
+if requested all; then echo "==> All test suites passed."; fi
