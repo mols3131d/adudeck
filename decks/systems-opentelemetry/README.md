@@ -107,13 +107,13 @@ contract를 위해 core lock을 불필요하게 확장하지 않는다.
 외부 service가 필요 없는 core evidence:
 
 ```bash
-mise run test opentelemetry-deck
+bash decks/systems-opentelemetry/tests/run.sh
 ```
 
 Flask zero-code와 실제 Collector container까지 포함하는 external acceptance:
 
 ```bash
-mise run test:opentelemetry-acceptance
+bash decks/systems-opentelemetry/tests/acceptance.sh
 ```
 
 두 번째 command는 dependency를 처음 resolve할 네트워크 연결과 실행 가능한 Docker daemon이 필요하다. Collector port는

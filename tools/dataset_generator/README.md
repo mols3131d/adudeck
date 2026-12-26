@@ -63,8 +63,8 @@ streaming event generation은 실제 deck에서 필요해질 때 추가한다.
 
 ## Test
 
-repository root에서 package 설치 경로와 CLI까지 함께 검증한다.
+repository root에서 unit test를 직접 실행한다.
 
 ```bash
-mise run test dataset-generator
+uv run --project tools/dataset_generator --locked python -m unittest discover -s tools/dataset_generator/tests -v
 ```

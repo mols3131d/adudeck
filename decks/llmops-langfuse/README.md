@@ -57,7 +57,7 @@ optimization.
 Repository root에서 다음 중 하나를 실행한다.
 
 ```bash
-mise run test:langfuse-deck
+bash decks/llmops-langfuse/tests/run.sh
 ```
 
 이 target은 `decks/llmops-langfuse/pyproject.toml`과 [deck-local `uv.lock`](uv.lock)을 사용해
