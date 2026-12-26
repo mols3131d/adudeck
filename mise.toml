@@ -48,33 +48,134 @@ rulesync generate
 
 [tasks.format]
 description = "Auto-format repository-owned text formats"
-run = "bash scripts/format.sh"
+run = [
+  "shfmt -w decks/*/tests/*.sh",
+  "biome format --write .",
+  "biome check .",
+  "tombi format .",
+  "tombi lint --error-on-warnings .",
+]
 
 [tasks."format:check"]
 description = "Check repository-owned text formatting without writing"
-run = "bash scripts/format.sh --check"
+run = [
+  "shfmt -d decks/*/tests/*.sh",
+  "biome check .",
+  "tombi format --check .",
+  "tombi lint --error-on-warnings .",
+]
+
+[tasks."python:sync"]
+description = "Sync locked Python environments for active subprojects"
+run = """
+unset VIRTUAL_ENV UV_PROJECT_ENVIRONMENT
+for project in tools/* decks/[!_]*; do
+  if [ -f "$project/pyproject.toml" ] && [ -f "$project/uv.lock" ]; then
+    echo "==> [python:sync] Syncing $project with uv..."
+    uv sync --project "$project" --locked --inexact
+  fi
+done
+"""
+
+[tasks."python:update"]
+description = "Upgrade and sync locked Python environments for active subprojects"
+run = """
+unset VIRTUAL_ENV UV_PROJECT_ENVIRONMENT
+for project in tools/* decks/[!_]*; do
+  if [ -f "$project/pyproject.toml" ] && [ -f "$project/uv.lock" ]; then
+    echo "==> [python:update] Updating $project with uv..."
+    uv lock --project "$project" --upgrade
+    uv sync --project "$project" --locked
+  fi
+done
+"""
+
+[tasks."test:smoke"]
+description = "Verify repository Python runtime"
+run = '''python -c 'import sys; assert sys.version_info[:2] == (3, 14), f"Expected Python 3.14, got {sys.version}"' '''
+
+[tasks."test:dataset-generator"]
+description = "Run dataset generator unit tests and CLI smoke test"
+dir = "tools/dataset_generator"
+run = [
+  "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --locked python -m unittest discover -s tests -v",
+  '''tmp_dir="$(mktemp -d)" && trap 'rm -rf "$tmp_dir"' EXIT && env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --locked adudeck-data generate ecommerce --output "$tmp_dir" --users 2 --products 2 --orders 2 --seed 1''',
+]
+
+[tasks."test:shell"]
+description = "Check deck test shell scripts and retired tracked projections"
+run = """
+for script in decks/*/tests/*.sh; do
+  bash -n "$script"
+done
+shellcheck decks/*/tests/*.sh
+tracked_projections="$(git ls-files -- \
+  CHATBOT.md .agents/route .github/copilot-instructions.md \
+  .github/instructions decks/AGENTS.md decks/_archive/AGENTS.md decks/_backlog/AGENTS.md)"
+if [ -n "$tracked_projections" ]; then
+  printf 'Unexpected tracked agent projections:\n%s\n' "$tracked_projections" >&2
+  exit 1
+fi
+"""
+
+[tasks."test:langchain-deck"]
+description = "Validate LangChain deck environment and offline labs"
+run = "bash decks/ai-langchain/tests/run.sh"
+
+[tasks."test:openai-sdk-deck"]
+description = "Validate OpenAI SDK deck environment and local retry lab"
+run = "bash decks/ai-openai_sdk/tests/run.sh"
+
+[tasks."test:langfuse-deck"]
+description = "Validate Langfuse deck environment and textbook contracts"
+run = "bash decks/llmops-langfuse/tests/run.sh"
+
+[tasks."test:opentelemetry-deck"]
+description = "Validate OpenTelemetry core textbook evidence"
+run = "bash decks/systems-opentelemetry/tests/run.sh"
 
 [tasks."test:opentelemetry-acceptance"]
 description = "Run Flask zero-code and OTLP/Collector end-to-end textbook acceptance"
-run = "bash scripts/test.sh opentelemetry-acceptance"
+run = "bash decks/systems-opentelemetry/tests/acceptance.sh"
 
 [tasks.test]
-description = "Run shared tests by default; select a deck explicitly or use all"
-run = "bash scripts/test.sh"
+description = "Run shared repository tests"
+depends = ["test:smoke", "test:dataset-generator", "test:shell"]
+
+[tasks."test:all"]
+description = "Run shared tests and all deck test suites"
+depends = [
+  "test",
+  "test:langchain-deck",
+  "test:openai-sdk-deck",
+  "test:langfuse-deck",
+  "test:opentelemetry-deck",
+]
 
 [tasks.setup]
 description = "Set up the local workspace"
-run = "bash scripts/setup.sh"
+run = [
+  "mise install",
+  "mise run python:sync",
+  "git config --get commit.template >/dev/null || git config --local commit.template .gitmessage",
+  "lefthook install",
+  "mise run rulesync:generate",
+]
 
 [tasks.update]
 description = "Update toolchain, dependencies, and agent projections"
-run = "bash scripts/update.sh"
+run = [
+  "mise upgrade --no-global",
+  "mise run python:update",
+  "mise run rulesync:refresh",
+  "lefthook install",
+]
 
 [tasks.check]
-description = "Check sources, agent projections and shared tests (or named targets)"
-run = """
-mise run format:check
-lefthook validate
-mise run rulesync:check
-mise run test
-"""
+description = "Check sources, agent projections and shared tests"
+run = [
+  "mise run format:check",
+  "lefthook validate",
+  "mise run rulesync:check",
+  "mise run test",
+]
