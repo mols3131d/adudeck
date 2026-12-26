@@ -45,8 +45,8 @@
 
 [작업 보드](https://github.com/users/mols3131d/projects/10/views/1)에서 전체 흐름을 본다.
 [착수 가능](https://github.com/users/mols3131d/projects/10/views/2)은 차단되지 않은 Ready 작업을 우선순위로 정렬한다.
-[검토 및 차단](https://github.com/users/mols3131d/projects/10/views/3)은 진행·검토 중인 작업을 차단 여부로 묶는다.
-[덱별 작업](https://github.com/users/mols3131d/projects/10/views/4)과
+[검토 및 차단](https://github.com/users/mols3131d/projects/10/views/3)은 검토 중인 작업과 단계에 관계없이 차단된 작업을
+보여준다. [덱별 작업](https://github.com/users/mols3131d/projects/10/views/4)과
 [작업 환경](https://github.com/users/mols3131d/projects/10/views/5)은 Deck 입력 여부로 나눈다.
 [완료 기록](https://github.com/users/mols3131d/projects/10/views/6)에서 반영된 결과를 찾는다.
 
