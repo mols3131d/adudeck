@@ -1,173 +1,25 @@
 ---
 name: adudeck-textbook-write
-description: >-
-  Write or revise textbook chapters, sections, worked examples, exercises, and assessments from
-  an already defined learning scope, learner prerequisites, outcomes, and supplied context. Use for
-  actual textbook authoring or substantial deepening of thin material. Do not own deck curriculum
-  research or decisions, deck build orchestration, storage, publishing policy, or playground
-  investigation design; use adudeck-deck-curriculum for deck curriculum work, adudeck-deck-build
-  for deck-level implementation, and adudeck-playground for hands-on learning investigations.
-targets: ["claudecode", "codexcli", "copilot", "copilotcli", "antigravity-ide", "antigravity-cli"]
+description: 정해진 학습 목표에 맞춰 교재 본문, 풀이 예제, 연습 문제, 평가를 쓰거나 보강할 때 사용한다.
+targets: ["*"]
 ---
 
-# Adudeck Textbook Write
+# 교재 집필
 
-## Contract
+독자의 선행 지식과 이 단원에서 새로 익힐 능력을 확인한다. 앞 단원에서 다루지 않은 지식이 필요하면
+그 지식을 먼저 설명한다. 학습 범위가 달라진다면 변경이 필요한 이유를 별도로 밝힌다.
 
-Write instructional material that can serve as the learner's **primary explanation** for the
-supplied scope.
+## 설명과 예제
 
-Preserve upstream learning scope, learner prerequisites, and learning outcomes. Reuse supplied
-terminology when it is valid and treat authoritative context as a constraint, but do not silently
-propagate material conflicts, unsupported claims, or known stale details. Make local pedagogical
-choices when needed without turning authoring into curriculum design or broad research.
+- 구체적인 문제에서 출발해 어떤 개념이 왜 필요한지 설명한다.
+- 풀이에서 결과를 결정하는 단계를 보여 준다. 코드라면 실행 전후의 상태를, 수식이라면 변형의 근거를 짚는다.
+- 오해하기 쉬운 규칙은 조건 하나를 바꾼 반례로 적용 범위를 보여 준다.
+- 직접 실행해야 이해할 수 있다면 실습 전에 예측할 질문을 던지고, 실습 뒤에는 관찰 결과를 원리와 연결한다.
+- 버전에 따라 달라지는 동작은 공식 자료로 확인한다. 확인하지 못한 동작을 보장된 사실처럼 쓰지 않는다.
 
-If supplied learning scope, learner prerequisites, and learning outcomes are materially
-inconsistent, surface the mismatch instead of silently repairing it by expanding scope, redefining
-prerequisites, or changing outcomes. Route the deck curriculum decision to
-`adudeck-deck-curriculum`.
+## 연습과 평가
 
-Follow `adudeck-textbook` when available. Otherwise preserve the same minimum standard: develop
-concepts progressively, expose reasoning in examples, require active practice, and revise
-material that still reads like notes or a summary.
+연습에서는 학습자가 직접 예측하거나 오류를 고치게 한다. 막혔을 때 쓸 힌트와 스스로 확인할 기준을 준다.
+평가에서는 안내를 줄이고 새 사례에 같은 원리를 적용하게 한다. 여러 개념을 함께 써야 하는 목표는 종합 과제로 확인한다.
 
-When competence requires direct execution or observation, integrate the surrounding explanation
-with an `adudeck-playground` rather than treating the hands-on work as a prose-only exercise. This
-skill owns the learning narrative around that playground; `adudeck-playground` owns the hands-on
-investigation, observation surfaces, meaningful variation or comparison, failure design, and
-playground validation.
-
-## Correctness Boundary
-
-Do not own deck curriculum research or source selection. When material correctness depends on a
-version-sensitive, unstable, conflicting, or otherwise uncertain externally verifiable detail,
-verify that narrow detail against supplied authoritative context or an appropriate authoritative
-source, preferring primary sources when they materially improve correctness; for versioned tools
-and APIs, prefer current primary documentation. Use verification only to make the defined material
-correct; do not expand scope because additional facts or features exist.
-
-If a material detail cannot be verified with the available sources or capabilities, preserve the
-uncertainty rather than inventing or silently resolving it.
-
-Do not perform fresh verification by default when supplied context and stable foundational
-knowledge are sufficient. Load additional sources only when they resolve a material correctness
-question for the current scope.
-
-Keep source-backed facts, unresolved uncertainty, and playground-produced experimental evidence
-distinct.
-
-## Procedure
-
-1. Identify the learner level, learning scope, learner prerequisites, and outcomes from the supplied
-   context.
-1. Preserve the accepted deck curriculum unit order. Within the assigned unit or slice, choose the
-   smallest coherent local section sequence, ordered by conceptual dependency.
-1. Develop each major concept from motivation or prerequisite connection into a precise model,
-   explanation, worked application, and practice.
-1. Add misconceptions, counterexamples, boundaries, or failure cases where a plausible wrong
-   mental model exists.
-1. When direct interaction materially improves understanding, connect the explanation to a
-   playground at the point where the learner needs observable system evidence rather than
-   postponing it as a detached appendix.
-1. Add checkpoints or cumulative work when the learner must integrate multiple concepts.
-1. Review the result against the textbook quality gate and deepen only the parts that fail it.
-
-Across sections, preserve conceptual continuity: reuse established terminology and invariants
-consistently, and do not rely on a prerequisite before it has been introduced or declared.
-
-Reduce scaffolding as the learner is expected to become more independent. Prefer moving from
-worked support toward prediction, explanation, transfer, and independent judgment rather than
-making later work harder through unrelated complexity.
-
-Do not ask for extra inputs when the supplied scope is sufficient for a sound local teaching
-decision.
-
-## Teaching Moves
-
-Use only the moves that materially improve learning.
-
-### Explain
-
-- Show why a concept is needed and how it connects to prior knowledge.
-- Define terminology and notation before relying on them.
-- Give the learner a mental model, mechanism, invariant, relationship, or other reasoning tool.
-- Explain important consequences and boundaries in prose, not only in examples.
-- Use transitions when one concept creates the need for the next.
-
-### Work Examples
-
-A worked example should show how an informed learner moves from problem to result:
-
-1. state the problem and relevant assumptions;
-1. identify the concept or model being used;
-1. expose meaningful intermediate steps, states, transformations, or decisions;
-1. explain why important steps are valid;
-1. verify or interpret the result.
-
-For code, expose execution state or control flow when that is the learning target. For
-mathematics, show the needed derivation or transformation. For systems and tools, explain state
-and data flow before relying on commands.
-
-### Practice
-
-Practice is for forming, testing, and repairing understanding with useful feedback.
-
-Prefer tasks that require the learner to:
-
-- predict or trace;
-- explain or compare;
-- derive or justify;
-- find and correct an error;
-- modify while preserving a property;
-- apply the concept to a new case;
-- synthesize multiple concepts.
-
-Do not use transcription as evidence of understanding. Do not reveal complete solutions
-immediately unless requested; use hints, selected checks, or worked solutions when they support
-independent study.
-
-When practice must manipulate or investigate a live, runnable, or diagnostic system to expose the
-mechanism, route the investigation design to `adudeck-playground` and keep this skill focused on why
-the investigation appears where it does in the learning progression and what the learner must
-explain from it.
-
-### Assess
-
-Assessment is for determining whether the stated learning outcomes can be demonstrated with less
-instructional support than ordinary practice.
-
-- Map each substantial assessment task to one or more stated learning outcomes and ensure the
-  assessment set covers the material outcomes it is intended to judge.
-- Prefer transfer, explanation, tracing, derivation, debugging, comparison, design, or justified
-  modification over replaying a worked example with superficial substitutions.
-- Require evidence of understanding appropriate to the target rather than success by memorizing
-  textbook wording.
-- Distinguish formative checks from cumulative assessment when both are present.
-- Make correctness or quality judgeable through expected properties, reasoning criteria, tests,
-  observable evidence, or a rubric appropriate to the task.
-- Do not expose a complete solution before the learner has a meaningful opportunity to attempt the
-  assessment unless the user explicitly requests it.
-
-When an assessment depends on a live or diagnostic system, this skill owns what competence is being
-assessed and how performance is judged; route the executable environment, observation surface, and
-experimental controls to `adudeck-playground`.
-
-## Revision
-
-When the input is an outline, summary, lecture note, or shallow chapter, preserve valid scope and
-facts but rebuild the missing teaching layers. Do not merely paraphrase, add headings, or add more
-examples.
-
-When supplied facts or terminology materially conflict with authoritative context, preserve the
-scope and learning intent but surface the conflict instead of embedding it more deeply in the
-rewrite.
-
-A short section is acceptable. A shallow section is not.
-
-## Routing
-
-- Use `adudeck-deck-curriculum` when authoring exposes a learner-prerequisite, learning-scope,
-  outcome, dependency, or sequence problem in the upstream deck learning contract.
-- Use `adudeck-deck-build` to choose and integrate incremental learning slices across the deck.
-- Use `adudeck-textbook` for the overall textbook quality contract.
-- Use `adudeck-playground` for hands-on investigation design and validation.
+별도 요청이 없으면 전체 풀이는 학습자가 먼저 시도할 수 있도록 문제와 분리한다.

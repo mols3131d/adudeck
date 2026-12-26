@@ -1,119 +1,20 @@
 ---
 name: adudeck-textbook
-description: >-
-  Define and review the adudeck textbook contract. Use for textbook structure, instructional
-  depth, chapter quality, exercises, assessment, hands-on learning integration, or deciding
-  whether material qualifies as a textbook. Do not use for external research, deck curriculum
-  design, deck build orchestration, source collection, storage, or writing the textbook prose; use
-  adudeck-deck-curriculum for deck curriculum work, adudeck-deck-build for deck-level implementation,
-  adudeck-textbook-write for authoring, and adudeck-playground for hands-on investigations.
-targets: ["claudecode", "codexcli", "copilot", "copilotcli", "antigravity-ide", "antigravity-cli"]
+description: 교재의 구성과 설명 깊이, 예제·실습·평가가 학습 목표에 맞는지 판단할 때 사용한다. 본문 집필은 제외한다.
+targets: ["*"]
 ---
 
-# Adudeck Textbook
+# 교재 검토
 
-## Contract
+명시한 선행 지식만 갖춘 학습자가 교재를 읽고 새 문제를 풀 수 있는지 목표별로 검토한다.
 
-A textbook is a **primary learning resource for a defined scope**, not a summary, outline,
-reference page, lecture note, blog post, or step-by-step tutorial.
+- **설명:** 용어와 기호를 쓰기 전에 소개하는가? 핵심 원리를 연습 문제나 외부 자료에서 따로 배워야 하지는 않는가?
+- **예제:** 결과를 결정한 중간 단계와 이유가 보이는가? 흔한 오해를 구별할 반례나 경계 조건이 있는가?
+- **실습:** 동작을 직접 확인해야 하는 목표라면 학습자가 결과를 예측하고 관찰한 상태를 설명할 수 있는가?
+- **평가:** 연습에는 피드백이 있는가? 평가에서는 도움을 줄이고 새로운 상황에서 판단하게 하는가? 정답이나 풀이의 기준이 분명한가?
 
-Own only the textbook standard and quality gate. Treat learning scope, learner prerequisites,
-learning outcomes, and supplied authoritative context as upstream inputs. Do not research, expand
-the deck curriculum, choose sources, write the actual textbook prose, design hands-on playgrounds,
-orchestrate deck implementation, or decide where it is stored or published.
+사실 오류와 설명 부족을 구분한다. 버전에 민감한 주장은 공식 자료와 대조한다.
+문서의 보장과 특정 실행에서 관찰한 결과가 다르면 그 차이를 밝힌다.
 
-If learning scope, learner prerequisites, and learning outcomes are materially inconsistent, treat
-the learning contract as unresolved. Do not quality-pass material that silently compensates by
-redefining or expanding those upstream decisions; require the inconsistency to be surfaced for
-upstream resolution through `adudeck-deck-curriculum`.
-
-Do not quality-pass material merely because it is pedagogically complete when important claims
-conflict with supplied authoritative context, rely on unsupported detail, or conceal a material
-uncertainty that affects the learning target.
-
-## Standard
-
-A textbook should let the learner build competence without needing another primary explanation
-for the same scope.
-
-Require, where the material needs them:
-
-- concepts developed progressively from prerequisite knowledge;
-- chapter and section order based on conceptual dependency;
-- precise terminology supported by useful mental models or mechanisms;
-- worked examples that expose meaningful intermediate reasoning or state;
-- misconceptions, counterexamples, boundaries, or failure cases that repair likely wrong models;
-- practice that requires reasoning, transfer, modification, debugging, derivation, or synthesis;
-- hands-on investigation when direct interaction and observed system evidence materially improve
-  competence;
-- checkpoints, cumulative work, and assessment aligned with the stated learning outcomes and
-  collectively sufficient to judge the material outcomes they are meant to assess.
-
-Hands-on work should participate in the conceptual progression rather than exist only as a detached
-command recipe. When the learning target is executable, stateful, interactive, diagnostic, or
-operational, prefer a path where the learner predicts behavior, observes meaningful evidence, and
-interprets it. Use variation or comparison when it materially improves causal understanding rather
-than requiring modification for its own sake. Use `adudeck-playground` to design or review that
-hands-on learning surface.
-
-These are instructional responsibilities, not a mandatory visible template. Apply them at the
-smallest level that creates a coherent learning progression.
-
-## Depth
-
-Prefer teaching value over either compression or length.
-
-- Explain important causes, relationships, derivations, states, and boundaries instead of only
-  naming them.
-- Introduce terminology and notation before assuming fluency.
-- Use examples to reveal the concept rather than decorate the prose.
-- Do not hide essential explanation inside exercises or playgrounds.
-- Do not compress material merely to make it short.
-- Do not inflate material with repeated summaries, decorative prose, or redundant examples.
-
-## Evidence Fidelity
-
-Judge factual integrity separately from instructional depth.
-
-- Keep material claims consistent with supplied authoritative context unless a conflict is made
-  explicit and resolved by an appropriate upstream owner.
-- Do not invent specific facts, versions, guarantees, or implementation details merely to make an
-  explanation feel complete.
-- Do not silently flatten conflicting evidence or known uncertainty into a single confident claim.
-- Treat source-dependent, contested, version-sensitive, or otherwise unstable claims as needing
-  appropriate verification before they become stable textbook assertions.
-
-Do not require fresh research or source attachment for every stable foundational statement. Apply
-this gate where supplied context, instability, conflict, or uncertainty makes factual correctness a
-material part of the learning target.
-
-This skill does not own research or source selection; it owns refusing to qualify material whose
-material factual foundation remains unresolved.
-
-## Quality Gate
-
-Reject or revise the material when any major part is still primarily:
-
-- definitions or bullet points without conceptual development;
-- answers or examples without the reasoning needed to learn from them;
-- exercises solvable by transcription rather than understanding;
-- hands-on work that only reproduces commands and checks final success without exposing the
-  mechanism being taught;
-- assessment unrelated to the stated outcomes, dominated by replaying worked examples, or lacking
-  a meaningful way to judge the targeted competence;
-- materially unsupported or unresolved claims presented as settled facts;
-- notes, glossary, cheat sheet, tutorial, outline, or blog-style explanation presented as a
-  textbook.
-
-The material qualifies only when its explanation, examples, practice, and any necessary hands-on
-investigation together can serve as the learner's main path to competence for the defined scope,
-and its material claims are consistent with the authoritative context available for that work.
-
-## Routing
-
-- Use `adudeck-deck-curriculum` to establish, revise, or audit the upstream deck learning contract
-  and curriculum sequence.
-- Use `adudeck-deck-build` to orchestrate incremental deck implementation and integration review.
-- Use `adudeck-textbook-write` to write or revise textbook prose, chapters, worked examples,
-  exercises, and assessments.
-- Use `adudeck-playground` to design, implement, revise, or review hands-on learning investigations.
+검토 결과에는 문제가 있는 위치, 학습자가 막히는 이유, 필요한 최소 수정을 적는다.
+핵심 근거가 불확실하거나 성취를 확인할 수 없는 목표는 충족으로 판정하지 않는다.
