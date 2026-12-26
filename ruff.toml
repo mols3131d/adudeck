@@ -1,0 +1,13 @@
+force-exclude = true
+extend-exclude = [
+  ".rulesync/*/.curated",
+  ".agents/rules",
+  ".agents/skills",
+  ".agents/agents",
+  ".codex/rules",
+  ".codex/skills",
+  ".codex/agents",
+  ".github/instructions",
+  ".github/skills",
+  ".github/agents",
+]

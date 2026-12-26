@@ -4,13 +4,16 @@
       "**/*.json",
       "**/*.jsonc",
       "**/*.md",
-      "!**/AGENTS.md",
-      "!**/AGENTS.override.md",
-      "!.github/copilot-instructions.md",
-      "!.github/instructions/**/*.md",
-      "!.github/skills/**/*.md",
-      "!.agents/**/*.md",
-      "!.codex/**/*.md"
+      "!.rulesync/*/.curated",
+      "!.agents/rules",
+      "!.agents/skills",
+      "!.agents/agents",
+      "!.codex/rules",
+      "!.codex/skills",
+      "!.codex/agents",
+      "!.github/instructions",
+      "!.github/skills",
+      "!.github/agents"
     ],
     "ignoreUnknown": true
   },
@@ -19,14 +22,19 @@
     "useEditorconfig": true
   },
   "markdown": {
-    "parser": { "frontmatter": true, "gfm": true },
+    "parser": {
+      "frontmatter": true,
+      "gfm": true
+    },
     "formatter": {
       "enabled": true,
       "lineWidth": 120,
       "proseWrap": "preserve",
       "formatEmbeds": false
     },
-    "linter": { "enabled": true },
+    "linter": {
+      "enabled": true
+    },
     "analyzeEmbeds": false
   },
   "vcs": {

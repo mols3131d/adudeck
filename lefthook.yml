@@ -1,41 +1,35 @@
 glob_matcher: doublestar
 
 pre-commit:
+  piped: true
   jobs:
-    - group:
-        piped: true
-        jobs:
-          - name: markdown
-            glob: "**/*.md"
-            exclude:
-              - ".agents/**"
-              - ".github/copilot-instructions.md"
-              - ".github/instructions/**"
-              - ".github/skills/**"
-              - "AGENTS.md"
-              - "**/AGENTS.md"
-              - "AGENTS.override.md"
-              - "**/AGENTS.override.md"
-            run: mise exec -- biome format --write {staged_files}
-            stage_fixed: true
+    - name: biome
+      glob: "**/*.{md,json,jsonc}"
+      run: biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
 
-          - name: shell
-            glob: "scripts/*.sh"
-            run: shfmt -w {staged_files} && shellcheck {staged_files}
-            stage_fixed: true
+    - name: tombi-format
+      glob: "**/*.toml"
+      run: tombi format {staged_files}
+      stage_fixed: true
 
-          - name: json
-            glob: "**/*.{json,jsonc}"
-            run: biome format --write {staged_files}
-            stage_fixed: true
+    - name: tombi-lint
+      glob: "**/*.toml"
+      run: tombi lint --error-on-warnings {staged_files}
 
-          - name: toml
-            glob: "**/*.toml"
-            run: tombi format {staged_files}
-            stage_fixed: true
+    - name: shfmt
+      glob: "decks/*/tests/*.sh"
+      run: shfmt -w {staged_files}
+      stage_fixed: true
 
-          - name: rulesync
-            glob:
-              - ".rulesync/**"
-              - "rulesync.jsonc"
-            run: rulesync doctor --strict
+pre-push:
+  jobs:
+    - name: shellcheck
+      glob: "decks/*/tests/*.sh"
+      run: shellcheck {push_files}
+
+    - name: rulesync
+      glob:
+        - ".rulesync/**"
+        - "rulesync.jsonc"
+      run: rulesync doctor --strict
